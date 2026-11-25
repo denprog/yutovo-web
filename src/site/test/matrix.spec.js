@@ -38,7 +38,7 @@ test.describe('Matrices', () =>
         await page.waitForTimeout(500);
 
         const text = await page.evaluate(() => window.getText());
-        expect(text).toContain('[[1,2],[3,4]]');
+        expect(text).toContain('((1,2),(3,4))');
     });
 
     test('insert a non-square matrix with dialog sizes', async ({ page }) =>
@@ -56,7 +56,7 @@ test.describe('Matrices', () =>
         await page.waitForTimeout(500);
 
         const text = await page.evaluate(() => window.getText());
-        expect(text).toContain('[[1],[2],[3]]');
+        expect(text).toContain('((1),(2),(3))');
     });
 
     test('insert and fill a determinant', async ({ page }) =>
@@ -76,7 +76,7 @@ test.describe('Matrices', () =>
         await page.waitForTimeout(500);
 
         const text = await page.evaluate(() => window.getText());
-        expect(text).toContain('det([[1,2],[3,4]])');
+        expect(text).toContain('det(((1,2),(3,4)))');
     });
 
     test('solve a determinant', async ({ page }) =>
@@ -128,7 +128,7 @@ test.describe('Matrices', () =>
         await page.waitForTimeout(1000);
 
         const text = await page.evaluate(() => window.getText());
-        expect(text).toContain('[[,,],[,,],[,,]]');
+        expect(text).toContain('((,,),(,,),(,,))');
     });
 
     test('insert a large matrix', async ({ page }) =>
@@ -160,7 +160,7 @@ test.describe('Matrices', () =>
         await page.waitForTimeout(500);
 
         const text = await page.evaluate(() => window.getText());
-        expect(text).toContain('[[1],[2],[3]]');
+        expect(text).toContain('((1),(2),(3))');
     });
 
 });

@@ -90,11 +90,11 @@ test.describe('Result context menu', () =>
         await page.waitForTimeout(6000);
         await page.waitForSelector('#canvas', { state: 'attached', timeout: 30000 });
 
-        //an array literal solves as an array of real in the auto mode
+        //a round vector literal solves as a vector of real in the auto mode
         await utils.insertCode(page);
-        await utils.writeText(page, '[1,2,3]=');
+        await utils.writeText(page, '(1,2,3)=');
         await page.waitForTimeout(3000);
-        expect(await utils.documentContains(page, '[1,2,3]=[1.,2.,3.]')).toBe(true);
+        expect(await utils.documentContains(page, '(1,2,3)=((1.),(2.),(3.))')).toBe(true);
 
         //the result is rendered on the canvas, find it by clicking: a left click moves the caret and WASM reports whether it is inside a result
         const box = await page.locator('#canvas').boundingBox();
@@ -117,7 +117,7 @@ test.describe('Result context menu', () =>
         }
         expect(resultX).toBeGreaterThan(0);
 
-        //present the array result as a vector of real: the flat array becomes a column
+        //present the vector result as a vector of real
         await page.mouse.click(box.x + resultX, box.y + resultY, { button: 'right' });
         await page.locator('#present-as-menu').waitFor({ state: 'visible', timeout: 5000 });
         await page.locator('#present-as-menu').hover();
@@ -126,6 +126,6 @@ test.describe('Result context menu', () =>
         await page.locator('#vector-as-real-menu').waitFor({ state: 'visible', timeout: 2000 });
         await page.locator('#vector-as-real-menu').click();
         await page.waitForTimeout(3000);
-        expect(await utils.documentContains(page, '[[1.],[2.],[3.]]')).toBe(true);
+        expect(await utils.documentContains(page, '((1.),(2.),(3.))')).toBe(true);
     });
 });

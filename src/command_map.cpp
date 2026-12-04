@@ -96,6 +96,7 @@ void ShortcutsMap::Init(Document* _document)
     Add(KeySequence(DOM_VK_COMMA, true, true, false), "\\cmp_less_equal", std::function<void ()>(std::bind(&Document::InsertLessEqual, document, 
         true)), CommandContext::Formula);
     Add(KeySequence(DOM_VK_C, true, true, false), "\\code", std::function<void ()>(std::bind(&Document::InsertCode, document, false, true)));
+    Add(KeySequence(DOM_VK_X, true, true, false), "\\text_block", std::function<void ()>(std::bind(&Document::InsertTextBlock, document, true)));
     Add(KeySequence(DOM_VK_D, true, true, false), "\\div", std::function<void ()>(std::bind(&Document::InsertDivision, document, true, false)));
     Add(KeySequence(), '+', "\\plus", std::function<void ()>(std::bind(&Document::InsertPlus, document, true, false)), CommandContext::Formula);
     Add(KeySequence(), '-', "\\minus", std::function<void ()>(std::bind(&Document::InsertMinus, document, true, false)), CommandContext::Formula);

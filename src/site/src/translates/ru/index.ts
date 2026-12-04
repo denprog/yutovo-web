@@ -104,6 +104,7 @@ export default {
     'Cut': 'Вырезать',
     'Copy': 'Скопировать',
     'Paste': 'Вставить',
+    'Select All': 'Выделить всё',
     'Insert calculator': 'Вставить калькулятор',
     'Insert text block': 'Вставить текстовый блок',
     'Recalculate the document': 'Пересчитать документ',

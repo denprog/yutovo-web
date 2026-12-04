@@ -25,6 +25,12 @@
                     </q-item>
 
                     <q-separator />
+                    
+                    <q-item id="select-all-menu" clickable @click="onSelectAll()">
+                        <q-item-section>{{ $t('Select All') }}</q-item-section>
+                    </q-item>
+
+                    <q-separator />
 
                      <q-item auto-close id="present-as-menu" clickable :style="{ display: contextMenuItems.presentAs ? '' : 'none' }"
                         @mouseenter="openSubmenu('presentAs')"
@@ -759,6 +765,14 @@ async function onPaste()
         Module.cwrap('SetClipboardJson', 'void', ['string'])(jsonClipboard.value);
     }
     Module.cwrap('OnPaste', 'void', [])();
+    canvasFocus();
+}
+
+function onSelectAll()
+{
+    if (contextMenuRef.value)
+        contextMenuRef.value.hide();
+    Module.cwrap('OnSelectAll', 'void', [])();
     canvasFocus();
 }
 

@@ -1108,6 +1108,12 @@ extern "C" EMSCRIPTEN_KEEPALIVE void OnRedo()
         document->Redo();
 }
 
+extern "C" EMSCRIPTEN_KEEPALIVE void OnSelectAll()
+{
+    if (document)
+        document->SelectAll();
+}
+
 EM_JS(void, CopyJs, (), 
     {
         window.dispatchEvent(new CustomEvent('onCopy', {}));

@@ -104,6 +104,7 @@ export default {
     'Cut': 'Ausschneiden',
     'Copy': 'Kopieren',
     'Paste': 'Einfügen',
+    'Select All': 'Alles auswählen',
     'Insert calculator': 'Rechner einfügen',
     'Insert text block': 'Textblock einfügen',
     'Recalculate the document': 'Dokument neu berechnen',

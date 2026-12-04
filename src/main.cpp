@@ -191,9 +191,19 @@ EM_JS(void, TranslateString, (const char* str, size_t str_size),
 
 EM_JS(void, UpdateLanguage, (),
     {
-        window.dispatchEvent(new CustomEvent('updateLanguage', 
+        window.dispatchEvent(new CustomEvent('updateLanguage',
             {
-                'detail': 
+                'detail':
+                {
+                }
+            }));
+    });
+
+EM_JS(void, UpdateCommandShortcuts, (),
+    {
+        window.dispatchEvent(new CustomEvent('commandShortcuts',
+            {
+                'detail':
                 {
                 }
             }));
@@ -1112,6 +1122,13 @@ extern "C" EMSCRIPTEN_KEEPALIVE void OnSelectAll()
 {
     if (document)
         document->SelectAll();
+}
+
+extern "C" EMSCRIPTEN_KEEPALIVE const char* GetCommandShortcuts()
+{
+    static std::string json;
+    json = yutovo_web::ShortcutsMap::ToJson();
+    return json.c_str();
 }
 
 EM_JS(void, CopyJs, (), 
@@ -2563,6 +2580,9 @@ void CreateDocument()
     document.reset(new yutovo::Document(window.get(), config));
 
     shortcuts_map.Init(document.get());
+
+    //notify the web interface that the command shortcuts are known
+    UpdateCommandShortcuts();
 
     args = EventArgs{&shortcuts_map, document.get(), window.get()};
     emscripten_set_keydown_callback("#canvas", nullptr, true, nullptr);

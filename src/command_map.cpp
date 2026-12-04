@@ -16,6 +16,50 @@ extern void ShowPrompt();
 namespace yutovo_web
 {
 
+//KeySequence
+
+std::string KeySequence::ToString() const
+{
+    if (key_code == 0)
+        return std::string();
+
+    std::string result;
+    if (ctrl)
+        result += "Ctrl+";
+    if (shift)
+        result += "Shift+";
+    if (alt)
+        result += "Alt+";
+
+    std::string key;
+    if (key_code >= DOM_VK_A && key_code <= DOM_VK_Z)
+        key = char('A' + key_code - DOM_VK_A);
+    else if (key_code >= DOM_VK_0 && key_code <= DOM_VK_9)
+        key = char('0' + key_code - DOM_VK_0);
+    else if (key_code == DOM_VK_EQUALS || key_code == 0xBB) //DOM_VK_EQUALS and the OEM plus key
+        key = "=";
+    else if (key_code == DOM_VK_GREATER_THAN)
+        key = ">";
+    else if (key_code == DOM_VK_LESS_THAN)
+        key = "<";
+    else if (key_code == DOM_VK_PERIOD)
+        key = ".";
+    else if (key_code == DOM_VK_COMMA)
+        key = ",";
+    else if (key_code == DOM_VK_INSERT)
+        key = "Ins";
+    else if (key_code == DOM_VK_DELETE)
+        key = "Del";
+    else
+        return std::string();
+
+    return result + key;
+}
+
+//ShortcutsMap
+
+std::map<std::string, std::string> ShortcutsMap::command_shortcuts;
+
 void ShortcutsMap::Init(Document* _document)
 {
     document = _document;
@@ -195,24 +239,72 @@ bool ShortcutsMap::Call(const KeySequence& shortcut, char32_t symbol, const Edit
     return false;
 }
 
+std::string ShortcutsMap::GetShortcut(const std::string& command)
+{
+    auto it = command_shortcuts.find(command);
+    if (it == command_shortcuts.end())
+        return std::string();
+    return it->second;
+}
+
+std::string ShortcutsMap::ToJson()
+{
+    std::string json = "{";
+    bool first = true;
+    for (const auto& c : command_shortcuts)
+    {
+        if (!first)
+            json += ",";
+        first = false;
+
+        //escape the backslashes of the command names for JSON
+        std::string command;
+        for (char ch : c.first)
+        {
+            if (ch == '\\')
+                command += "\\\\";
+            else
+                command += ch;
+        }
+        json += "\"" + command + "\":\"" + c.second + "\"";
+    }
+    json += "}";
+    return json;
+}
+
 void ShortcutsMap::Add(KeySequence shortcut, std::string command, std::function<void (void)> func, CommandContext context)
 {
+    RegisterShortcut(shortcut, command);
     command_maps.push_back(CommandMapVoid{shortcut, 0, command, context, func});
 }
 
 void ShortcutsMap::Add(KeySequence shortcut, char32_t symbol, std::string command, std::function<void (void)> func, CommandContext context)
 {
+    RegisterShortcut(shortcut, command);
     command_maps.push_back(CommandMapVoid{shortcut, symbol, command, context, func});
 }
 
 void ShortcutsMap::Add(KeySequence shortcut, std::string command, std::function<void (const std::string&)> func, CommandContext context)
 {
+    RegisterShortcut(shortcut, command);
     command_maps.push_back(CommandMapString{shortcut, 0, command, context, func});
 }
 
 void ShortcutsMap::Add(KeySequence shortcut, char32_t symbol, std::string command, std::function<void (const std::string&)> func, CommandContext context)
 {
+    RegisterShortcut(shortcut, command);
     command_maps.push_back(CommandMapString{shortcut, symbol, command, context, func});
+}
+
+void ShortcutsMap::RegisterShortcut(const KeySequence& shortcut, const std::string& command)
+{
+    //keep the first shortcut of a command so alternative key sequences do not override the primary one
+    if (shortcut.key_code == 0 || command.empty() || command_shortcuts.find(command) != command_shortcuts.end())
+        return;
+
+    std::string s = shortcut.ToString();
+    if (!s.empty())
+        command_shortcuts[command] = s;
 }
 
 }

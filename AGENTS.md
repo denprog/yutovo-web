@@ -31,6 +31,10 @@
       await conn.end();
   ```
 
+## C++ Code Style
+
+- Function definitions in a .cpp file must follow exactly the same order as their declarations in the corresponding header.
+
 ## Branch Rules
 
 - Do not switch git branches yourself.

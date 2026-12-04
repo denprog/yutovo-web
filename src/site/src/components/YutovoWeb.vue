@@ -115,27 +115,27 @@
             </q-btn-group>
             <q-btn-group flat square unelevated stretch>
                 <q-btn size="14px" id="undo-button" square dense :disable="!can_undo" @click="onUndo();" icon="img:/images/standard/undo.png">
-                    <q-tooltip class="bg-blue-7 no-border-radius text-body2" :delay="1000" square dense no-caps>{{ $t('Undo') }} (Ctrl+Z)</q-tooltip>
+                    <q-tooltip class="bg-blue-7 no-border-radius text-body2" :delay="1000" square dense no-caps>{{ $t('Undo') }}{{ uiHint('undo') }}</q-tooltip>
                 </q-btn>
                 <q-btn size="14px" id="redo-button" square dense :disable="!can_redo" @click="onRedo();" icon="img:/images/standard/redo.png">
-                    <q-tooltip class="bg-blue-7 no-border-radius text-body2" :delay="1000" square dense no-caps>{{ $t('Redo') }} (Ctrl+Y)</q-tooltip>
+                    <q-tooltip class="bg-blue-7 no-border-radius text-body2" :delay="1000" square dense no-caps>{{ $t('Redo') }}{{ uiHint('redo') }}</q-tooltip>
                 </q-btn>
                 <q-btn size="14px" id="find-button" square dense @click="onFind();" icon="img:/images/standard/find.png">
-                    <q-tooltip class="bg-blue-7 no-border-radius text-body2" :delay="1000" square dense no-caps>{{ $t('Find') }} (Ctrl+F)</q-tooltip>
+                    <q-tooltip class="bg-blue-7 no-border-radius text-body2" :delay="1000" square dense no-caps>{{ $t('Find') }}{{ uiHint('find') }}</q-tooltip>
                 </q-btn>
                 <q-btn size="14px" id="replace-button" square dense @click="onReplace();" icon="img:/images/standard/find_replace.png">
-                    <q-tooltip class="bg-blue-7 no-border-radius text-body2" :delay="1000" square dense no-caps>{{ $t('Replace') }} (Ctrl+H)</q-tooltip>
+                    <q-tooltip class="bg-blue-7 no-border-radius text-body2" :delay="1000" square dense no-caps>{{ $t('Replace') }}{{ uiHint('replace') }}</q-tooltip>
                 </q-btn>
             </q-btn-group>
             <q-btn-group flat square unelevated stretch>
                 <q-btn size="14px" id="cut-button" square dense @click="onCut();" icon="img:/images/standard/cut.png">
-                    <q-tooltip class="bg-blue-7 no-border-radius text-body2" :delay="1000" square dense no-caps>{{ $t('Cut') }} (Shift+Del)</q-tooltip>
+                    <q-tooltip class="bg-blue-7 no-border-radius text-body2" :delay="1000" square dense no-caps>{{ $t('Cut') }}{{ uiHint('cut') }}</q-tooltip>
                 </q-btn>
                 <q-btn size="14px" id="copy-button" square dense @click="onCopy();" icon="img:/images/standard/copy.png">
-                    <q-tooltip class="bg-blue-7 no-border-radius text-body2" :delay="1000" square dense no-caps>{{ $t('Copy') }} (Ctrl+Ins)</q-tooltip>
+                    <q-tooltip class="bg-blue-7 no-border-radius text-body2" :delay="1000" square dense no-caps>{{ $t('Copy') }}{{ uiHint('copy') }}</q-tooltip>
                 </q-btn>
                 <q-btn size="14px" id="paste-button" square dense @click="onPaste();" icon="img:/images/standard/paste.png">
-                    <q-tooltip class="bg-blue-7 no-border-radius text-body2" :delay="1000" square dense no-caps>{{ $t('Paste') }} (Shift+Ins)</q-tooltip>
+                    <q-tooltip class="bg-blue-7 no-border-radius text-body2" :delay="1000" square dense no-caps>{{ $t('Paste') }}{{ uiHint('paste') }}</q-tooltip>
                 </q-btn>
             </q-btn-group>
             <q-btn-group flat square unelevated stretch>
@@ -152,10 +152,10 @@
             @dragend="onPanelDragEnd();">
             <q-btn-group flat square unelevated stretch>
                 <q-btn size="14px" id="insert-calculator-button" square dense @click="onInsertCalculator();" icon="img:/images/format/code.png">
-                    <q-tooltip class="bg-blue-7 no-border-radius text-body2" :delay="1000" square dense no-caps>{{ $t('Insert calculator') }} (Ctrl+Shift+C)</q-tooltip>
+                    <q-tooltip class="bg-blue-7 no-border-radius text-body2" :delay="1000" square dense no-caps>{{ $t('Insert calculator') }}{{ commandHint('\\code') }}</q-tooltip>
                 </q-btn>
                 <q-btn size="14px" id="insert-text-block-button" square dense @click="onInsertTextBlock();" icon="img:/images/format/text_block.png">
-                    <q-tooltip class="bg-blue-7 no-border-radius text-body2" :delay="1000" square dense no-caps>{{ $t('Insert text block') }} (Ctrl+Shift+X)</q-tooltip>
+                    <q-tooltip class="bg-blue-7 no-border-radius text-body2" :delay="1000" square dense no-caps>{{ $t('Insert text block') }}{{ commandHint('\\text_block') }}</q-tooltip>
                 </q-btn>
             </q-btn-group>
             <div class="scale-control row items-center no-wrap">
@@ -263,19 +263,19 @@
                     <q-tooltip class="bg-blue-7 no-border-radius text-body2" :delay="1000" square dense no-caps>{{ $t('Multiply') }} (*)</q-tooltip>
                 </q-btn>
                 <q-btn size="14px" square dense @click="onDivision();" icon="img:/images/algebra/division.png">
-                    <q-tooltip class="bg-blue-7 no-border-radius text-body2" :delay="1000" square dense no-caps>{{ $t('Division') }} (/)</q-tooltip>
+                    <q-tooltip class="bg-blue-7 no-border-radius text-body2" :delay="1000" square dense no-caps>{{ $t('Division') }}{{ commandHint('\\div') }}</q-tooltip>
                 </q-btn>
                 <q-btn size="14px" square dense @click="onPower();" icon="img:/images/algebra/power.png">
-                    <q-tooltip class="bg-blue-7 no-border-radius text-body2" :delay="1000" square dense no-caps>{{ $t('Power') }} (Ctrl+Shift+P)</q-tooltip>
+                    <q-tooltip class="bg-blue-7 no-border-radius text-body2" :delay="1000" square dense no-caps>{{ $t('Power') }}{{ commandHint('\\pow') }}</q-tooltip>
                 </q-btn>
                 <q-btn size="14px" square dense @click="onSqrt();" icon="img:/images/algebra/sqrt.png">
-                    <q-tooltip class="bg-blue-7 no-border-radius text-body2" :delay="1000" square dense no-caps>{{ $t('Square root') }} (Ctrl+Shift+Q)</q-tooltip>
+                    <q-tooltip class="bg-blue-7 no-border-radius text-body2" :delay="1000" square dense no-caps>{{ $t('Square root') }}{{ commandHint('\\sqrt') }}</q-tooltip>
                 </q-btn>
                 <q-btn size="14px" square dense @click="onNthRoot();" icon="img:/images/algebra/nth_root.png">
-                    <q-tooltip class="bg-blue-7 no-border-radius text-body2" :delay="1000" square dense no-caps>{{ $t('Root of degree') }} (Ctrl+Shift+N)</q-tooltip>
+                    <q-tooltip class="bg-blue-7 no-border-radius text-body2" :delay="1000" square dense no-caps>{{ $t('Root of degree') }}{{ commandHint('\\nth') }}</q-tooltip>
                 </q-btn>
                 <q-btn size="14px" square dense @click="onSubscript();" icon="img:/images/algebra/subscript.png">
-                    <q-tooltip class="bg-blue-7 no-border-radius text-body2" :delay="1000" square dense no-caps>{{ $t('Subscript') }} (Ctrl+Shift+S)</q-tooltip>
+                    <q-tooltip class="bg-blue-7 no-border-radius text-body2" :delay="1000" square dense no-caps>{{ $t('Subscript') }}{{ commandHint('\\sub') }}</q-tooltip>
                 </q-btn>
                 <q-btn size="14px" square dense @click="onRoundBrackets();" icon="img:/images/algebra/round_brackets.png">
                     <q-tooltip class="bg-blue-7 no-border-radius text-body2" :delay="1000" square dense no-caps>{{ $t('Round brackets') }}</q-tooltip>
@@ -337,7 +337,7 @@
                     <q-tooltip class="bg-blue-7 no-border-radius text-body2" :delay="1000" square dense no-caps>{{ $t('Equation') }} (=)</q-tooltip>
                 </q-btn>
                 <q-btn id="equal-button" size="14px" square dense @click="onEqual();" icon="img:/images/algebra/equal.png">
-                    <q-tooltip class="bg-blue-7 no-border-radius text-body2" :delay="1000" square dense no-caps>{{ $t('Equal') }} (Ctrl+=)</q-tooltip>
+                    <q-tooltip class="bg-blue-7 no-border-radius text-body2" :delay="1000" square dense no-caps>{{ $t('Equal') }}{{ commandHint('\\cmp_equal') }}</q-tooltip>
                 </q-btn>
                 <q-btn id="greater-button" size="14px" square dense @click="onGreater();" icon="img:/images/algebra/greater.png">
                     <q-tooltip class="bg-blue-7 no-border-radius text-body2" :delay="1000" square dense no-caps>{{ $t('Greater') }} (>)</q-tooltip>
@@ -346,13 +346,13 @@
                     <q-tooltip class="bg-blue-7 no-border-radius text-body2" :delay="1000" square dense no-caps>{{ $t('Less') }} (&lt;)</q-tooltip>
                 </q-btn>
                 <q-btn id="greater-equal-button" size="14px" square dense @click="onGreaterEqual();" icon="img:/images/algebra/greater_equal.png">
-                    <q-tooltip class="bg-blue-7 no-border-radius text-body2" :delay="1000" square dense no-caps>{{ $t('Greater or equal') }} (Ctrl+Shift+>)</q-tooltip>
+                    <q-tooltip class="bg-blue-7 no-border-radius text-body2" :delay="1000" square dense no-caps>{{ $t('Greater or equal') }}{{ commandHint('\\cmp_greater_equal') }}</q-tooltip>
                 </q-btn>
                 <q-btn id="less-equal-button" size="14px" square dense @click="onLessEqual();" icon="img:/images/algebra/less_equal.png">
-                    <q-tooltip class="bg-blue-7 no-border-radius text-body2" :delay="1000" square dense no-caps>{{ $t('Less or equal') }} (Ctrl+Shift+&lt;)</q-tooltip>
+                    <q-tooltip class="bg-blue-7 no-border-radius text-body2" :delay="1000" square dense no-caps>{{ $t('Less or equal') }}{{ commandHint('\\cmp_less_equal') }}</q-tooltip>
                 </q-btn>
                 <q-btn id="not-equal-button" size="14px" square dense @click="onNotEqual();" icon="img:/images/algebra/not_equal.png">
-                    <q-tooltip class="bg-blue-7 no-border-radius text-body2" :delay="1000" square dense no-caps>{{ $t('Not equal') }} (Ctrl+Shift+=)</q-tooltip>
+                    <q-tooltip class="bg-blue-7 no-border-radius text-body2" :delay="1000" square dense no-caps>{{ $t('Not equal') }}{{ commandHint('\\cmp_not_equal') }}</q-tooltip>
                 </q-btn>
             </q-btn-group>
         </div>
@@ -882,7 +882,20 @@ export default defineComponent(
             toolbar_rows: loadToolbarOrder(),
             dragged_panel: null,
             drag_over_panel: null,
-            drag_over_after: false
+            drag_over_after: false,
+            //shortcuts of the interface level actions - handled by YutovoEditor.vue and by the wasm command map entries without command names
+            ui_shortcuts:
+            {
+                undo: 'Ctrl+Z',
+                redo: 'Ctrl+Y',
+                find: 'Ctrl+F',
+                replace: 'Ctrl+H',
+                cut: 'Shift+Del',
+                copy: 'Ctrl+Ins',
+                paste: 'Shift+Ins'
+            } as Record<string, string>,
+            //shortcuts of the wasm editor commands - loaded from the GetCommandShortcuts export
+            command_shortcuts: {} as Record<string, string>
         }
     },
 
@@ -927,6 +940,8 @@ export default defineComponent(
         window.addEventListener('onCut', this.onCut, false)
         window.addEventListener('onPaste', this.onPaste, false)
         window.addEventListener('resize', this.onWindowResize)
+        window.addEventListener('commandShortcuts', this.fetchCommandShortcuts, false)
+        this.fetchCommandShortcuts()
     },
 
     unmounted()
@@ -937,10 +952,41 @@ export default defineComponent(
         window.removeEventListener('onCut', this.onCut)
         window.removeEventListener('onPaste', this.onPaste)
         window.removeEventListener('resize', this.onWindowResize)
+        window.removeEventListener('commandShortcuts', this.fetchCommandShortcuts)
     },
 
     methods:
     {
+        fetchCommandShortcuts()
+        {
+            try
+            {
+                const json = Module.cwrap('GetCommandShortcuts', 'string', [])()
+                if (json)
+                    this.command_shortcuts = JSON.parse(json)
+            }
+            catch (e)
+            {
+                //the module is not ready yet - the commandShortcuts event will trigger a new attempt
+            }
+        },
+
+        commandHint(command: string)
+        {
+            const shortcut = this.command_shortcuts[command]
+            if (shortcut)
+                return ' (' + shortcut + ')'
+            return ''
+        },
+
+        uiHint(name: string)
+        {
+            const shortcut = this.ui_shortcuts[name]
+            if (shortcut)
+                return ' (' + shortcut + ')'
+            return ''
+        },
+
         onEditorResize()
         {
             const MIN_EDITOR_HEIGHT = 200

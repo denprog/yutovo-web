@@ -9,6 +9,8 @@
 #define __COMMAND_MAP_H__
 
 #include <functional>
+#include <map>
+#include <string>
 #include <variant>
 #include <yutovo-editor/document.h>
 #include <vector>
@@ -46,6 +48,8 @@ struct KeySequence
     {
         return key_code == k.key_code && ctrl == k.ctrl && shift == k.shift && alt == k.alt;
     }
+
+    std::string ToString() const;
 
     bool ctrl = false;
     bool shift = false;
@@ -92,18 +96,26 @@ public:
 
     bool Call(const KeySequence& shortcut, char32_t symbol, const EditorState& editor_state);
 
+    static std::string GetShortcut(const std::string& command);
+
+    static std::string ToJson();
+
     void Add(KeySequence shortcut, std::string command, std::function<void (void)> func, CommandContext context = CommandContext::Everywhere);
-    void Add(KeySequence shortcut, char32_t symbol, std::string command, std::function<void (void)> func, 
+    void Add(KeySequence shortcut, char32_t symbol, std::string command, std::function<void (void)> func,
         CommandContext context = CommandContext::Everywhere);
-    
-    void Add(KeySequence shortcut, std::string command, std::function<void (const std::string&)> func, 
+
+    void Add(KeySequence shortcut, std::string command, std::function<void (const std::string&)> func,
         CommandContext context = CommandContext::Everywhere);
-    void Add(KeySequence shortcut, char32_t symbol, std::string command, std::function<void (const std::string&)> func, 
+    void Add(KeySequence shortcut, char32_t symbol, std::string command, std::function<void (const std::string&)> func,
         CommandContext context = CommandContext::Everywhere);
 
 private:
+    static void RegisterShortcut(const KeySequence& shortcut, const std::string& command);
+
     Document* document = nullptr;
     std::vector<CommandMapVariant> command_maps;
+
+    static std::map<std::string, std::string> command_shortcuts;
 };
 
 }

@@ -102,7 +102,7 @@ EM_JS(void, UpdateScrollBars, (int h_size, int v_size, int h_value, int v_value)
 EM_JS(void, UpdateStantardToolbar, (const char* paragraph_format, size_t paragraph_format_size, const char* font_family, size_t font_family_size,
     unsigned int font_size, int bold, int italic, int underline, int strikethrough, int subscript, int superscript, const char* text_color, size_t text_color_size,
     const char* text_bg_color, size_t text_bg_color_size, int left_align, int center_align, int right_align, int justify_align, int code_block,
-    int unordered_list_enable, int can_undo, int can_redo),
+    int unordered_list_enable, int numbered_list_enable, int can_undo, int can_redo),
     {
         window.dispatchEvent(new CustomEvent('setStandardToolbar',
             {
@@ -125,6 +125,7 @@ EM_JS(void, UpdateStantardToolbar, (const char* paragraph_format, size_t paragra
                     'justify_align': justify_align,
                     'code_block': code_block,
                     'unordered_list_enable': unordered_list_enable,
+                    'numbered_list_enable': numbered_list_enable,
                     'can_undo': can_undo,
                     'can_redo': can_redo,
                 }
@@ -403,8 +404,8 @@ void MainLoop(void* arg)
         ElementId _id = GetParent(c.id);
         int code_block = document->GetParentId(c.id, ElementType::CODE_BLOCK) != ElementId{};
         //list markers live on plain text paragraphs only - not inside code or text blocks
-        auto list_paragraph = document->FindParentParagraph(c.id);
-        int unordered_list_enable = list_paragraph && list_paragraph->type == ElementType::PARAGRAPH;
+        auto p = document->FindParentParagraph(c.id);
+        int list_paragraph_enable = p && p->type == ElementType::PARAGRAPH;
         if (document->GetStringFormat(c.id, format))
         {
             auto text_color = format.text_color.ToHex();
@@ -435,7 +436,8 @@ void MainLoop(void* arg)
                 format.size, format.bold, format.italic, format.underline, format.strikethrough, format.subscript, format.superscript, text_color.c_str(),
                 text_color.size(), text_bg_color.c_str(), text_bg_color.size(), paragraph_format.alignment == ParagraphFormat::Alignment::Left,
                 paragraph_format.alignment == ParagraphFormat::Alignment::Center, paragraph_format.alignment == ParagraphFormat::Alignment::Right,
-                paragraph_format.alignment == ParagraphFormat::Alignment::Justify, code_block, unordered_list_enable, document->CanUndo(), document->CanRedo());
+                paragraph_format.alignment == ParagraphFormat::Alignment::Justify, code_block, list_paragraph_enable, list_paragraph_enable,
+                document->CanUndo(), document->CanRedo());
         }
         else
         {
@@ -443,7 +445,8 @@ void MainLoop(void* arg)
             format.Reset();
 
             UpdateStantardToolbar(paragraph_format.name.c_str(), paragraph_format.name.size(), format.family.c_str(), format.family.size(),
-                format.size, -1, -1, -1, -1, -1, -1, "", 0, "", 0, -1, -1, -1, -1, code_block, unordered_list_enable, document->CanUndo(), document->CanRedo());
+                format.size, -1, -1, -1, -1, -1, -1, "", 0, "", 0, -1, -1, -1, -1, code_block, list_paragraph_enable, list_paragraph_enable,
+                document->CanUndo(), document->CanRedo());
         }
         
         static uint last_code_id = 0;
@@ -2054,11 +2057,21 @@ extern "C" EMSCRIPTEN_KEEPALIVE void OnUnorderedList(int marker)
 {
     if (!document)
         return;
-    static const std::u32string markers[4] = {ParagraphFormat::small_circle_marker, ParagraphFormat::large_circle_marker, 
+    static const std::u32string markers[4] = {ParagraphFormat::small_circle_marker, ParagraphFormat::large_circle_marker,
         ParagraphFormat::diamond_marker, ParagraphFormat::square_marker};
     if (marker < 1 || marker > 4)
         return;
     document->SetCurrentParagraphMarker(markers[marker - 1], true);
+}
+
+extern "C" EMSCRIPTEN_KEEPALIVE void OnNumberedList(int variant)
+{
+    if (!document)
+        return;
+    static const std::u32string markers[2] = {ParagraphFormat::numbered_dot_marker, ParagraphFormat::numbered_bracket_marker};
+    if (variant < 1 || variant > 2)
+        return;
+    document->SetCurrentParagraphMarker(markers[variant - 1], true);
 }
 
 extern "C" EMSCRIPTEN_KEEPALIVE void OnFontFamily(const char* font_family)

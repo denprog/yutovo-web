@@ -245,6 +245,18 @@
                     </div>
                 </q-btn-dropdown>
             </div>
+            <div class="numbered-list-block">
+                <q-tooltip class="bg-blue-7 no-border-radius text-body2" :delay="1000" square dense no-caps>{{ $t('Numbered list') }}</q-tooltip>
+                <q-btn-dropdown id="numbered-list-button" flat size="14px" square dense no-caps :disable="!numbered_list_enable"
+                    icon="img:/images/format/numbered_list.png" @hide="onLettersHide();">
+                    <div class="q-pt-sm q-pb-sm column q-gutter-xs">
+                        <q-btn id="numbered-list-dot-item" class="numbered-list-item" align="left" flat square dense no-caps v-close-popup
+                            icon="img:/images/format/list_numbered_dot.png" label="1. 2. 3." @click="onNumberedList(1);"/>
+                        <q-btn id="numbered-list-paren-item" class="numbered-list-item" align="left" flat square dense no-caps v-close-popup
+                            icon="img:/images/format/list_numbered_bracket.png" label="1) 2) 3)" @click="onNumberedList(2);"/>
+                    </div>
+                </q-btn-dropdown>
+            </div>
         </div>
 
         <div class="toolbar-panel" id="algebra-toolbar" v-show="toolbars.algebra" draggable="true"
@@ -875,6 +887,7 @@ export default defineComponent(
             right_align_button_color: 'white',
             justify_align_button_color: 'white',
             unordered_list_enable: false,
+            numbered_list_enable: false,
             can_undo: false,
             can_redo: false,
             scale: 100,
@@ -1081,6 +1094,7 @@ export default defineComponent(
             this.right_align_button_color = (event.detail.right_align == 1 && !event.detail.code_block ? 'blue' : 'white')
             this.justify_align_button_color = (event.detail.justify_align == 1 && !event.detail.code_block ? 'blue' : 'white')
             this.unordered_list_enable = event.detail.unordered_list_enable == 1
+            this.numbered_list_enable = event.detail.numbered_list_enable == 1
             this.can_undo = event.detail.can_undo == 1
             this.can_redo = event.detail.can_redo == 1
 
@@ -1137,6 +1151,12 @@ export default defineComponent(
         onUnorderedList(marker: number)
         {
             Module.cwrap('OnUnorderedList', 'void', ['number'])(marker)
+            canvas.focus()
+        },
+
+        onNumberedList(variant: number)
+        {
+            Module.cwrap('OnNumberedList', 'void', ['number'])(variant)
             canvas.focus()
         },
 
@@ -2033,6 +2053,12 @@ export default defineComponent(
     overflow: hidden;
 }
 
+.numbered-list-block
+{
+    border: 0px none;
+    overflow: hidden;
+}
+
 .function-block
 {
     border: 0px none;
@@ -2047,6 +2073,13 @@ export default defineComponent(
 }
 
 .unordered-list-item
+{
+    width: 150px;
+    border: 0px none;
+    overflow: hidden;
+}
+
+.numbered-list-item
 {
     width: 150px;
     border: 0px none;

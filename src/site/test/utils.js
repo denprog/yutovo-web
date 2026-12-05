@@ -172,6 +172,18 @@ async function insertUnorderedList(page, marker)
     await page.locator(items[marker]).first().evaluate((el) => el.click());
 }
 
+async function insertNumberedList(page, variant)
+{
+    const items =
+        {
+            1: '#numbered-list-dot-item',
+            2: '#numbered-list-paren-item'
+        };
+    await page.locator('#numbered-list-button').first().evaluate((el) => el.click());
+    await page.waitForTimeout(300);
+    await page.locator(items[variant]).first().evaluate((el) => el.click());
+}
+
 async function insertGraphLine(page)
 {
     await page.locator('#graph-line-button').first().evaluate((el) => el.click());
@@ -537,6 +549,7 @@ module.exports =
     fileNotContains,
     insertTextBlock,
     insertUnorderedList,
+    insertNumberedList,
     documentContains,
     documentNotEmpty,
     getCookie,

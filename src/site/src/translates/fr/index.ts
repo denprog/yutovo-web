@@ -110,6 +110,7 @@ export default {
     'Recalculate the document': 'Recalculer le document',
     'Paragraph format': 'Format de paragraphe',
     'Unordered list': 'Liste à puces',
+    'Numbered list': 'Liste numérotée',
     'Small circle': 'Petit cercle',
     'Large circle': 'Grand cercle',
     'Diamond': 'Losange',

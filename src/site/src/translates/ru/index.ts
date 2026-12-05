@@ -110,6 +110,7 @@ export default {
     'Recalculate the document': 'Пересчитать документ',
     'Paragraph format': 'Формат параграфа',
     'Unordered list': 'Маркированный список',
+    'Numbered list': 'Нумерованный список',
     'Small circle': 'Малый круг',
     'Large circle': 'Большой круг',
     'Diamond': 'Ромб',

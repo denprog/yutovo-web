@@ -110,6 +110,7 @@ export default {
     'Recalculate the document': 'Dokument neu berechnen',
     'Paragraph format': 'Absatzformat',
     'Unordered list': 'Unsortierte Liste',
+    'Numbered list': 'Nummerierte Liste',
     'Small circle': 'Kleiner Kreis',
     'Large circle': 'Großer Kreis',
     'Diamond': 'Raute',

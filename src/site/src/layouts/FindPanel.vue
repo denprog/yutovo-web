@@ -226,16 +226,22 @@ export default
             if (val)
             {
                 //a selected string prefills the search - like the browsers do;
-                //without a selection the input starts empty
-                text.value = window.Module.GetSelectedText();
+                //without a selection the input keeps the previous search
+                const s = window.Module.GetSelectedText();
+                if (s)
+                    text.value = s;
                 focusInput();
-                if (text.value)
-                    runSearch();
+                runSearch();
             }
             else
             {
                 window.clearTimeout(searchTimer);
                 window.Module.cwrap('OnSearch', 'void', ['string', 'number', 'number'])('', 0, 0);
+                //closing the panel returns the focus to the document
+                nextTick(() =>
+                {
+                    document.getElementById('canvas')?.focus({ preventScroll: true });
+                });
             }
         });
 

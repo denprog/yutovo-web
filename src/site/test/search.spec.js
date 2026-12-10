@@ -60,6 +60,7 @@ test.describe('Search', () =>
 
         await page.keyboard.press('Escape');
         await expect(page.locator('#find-input')).toBeHidden();
+        await expect(page.locator('#canvas')).toBeFocused();
     });
 
     test('the match case checkbox switches the search mode', async ({ page }) =>
@@ -233,10 +234,12 @@ test.describe('Search', () =>
         await page.locator('#canvas').evaluate((el) => el.focus());
         await page.keyboard.press('End');
 
-        //reopening without a selection starts with an empty input
+        //reopening without a selection keeps the previous search, selected to retype over
         await page.keyboard.press('Control+f');
-        await expect(page.locator('#find-input')).toHaveValue('');
+        await expect(page.locator('#find-input')).toHaveValue('at');
         await expect(page.locator('#find-input')).toBeFocused();
+        const s = await page.locator('#find-input').evaluate((el) => el.value.substring(el.selectionStart, el.selectionEnd));
+        expect(s).toBe('at');
     });
 
     test('the panel is dragged by its title bar and closed by its button', async ({ page }) =>

@@ -10,6 +10,7 @@ test.describe('Result context menu', () =>
         await context.clearCookies();
         await context.addCookies([
             { name: 'app_initialized', value: 'true', path: '/', domain: 'www.yutovo.ru' },
+            { name: 'language', value: 'en_EN', path: '/', domain: 'www.yutovo.ru' },
         ]);
         await page.goto(address);
         await page.waitForTimeout(6000);
@@ -85,6 +86,7 @@ test.describe('Result context menu', () =>
         await context.clearCookies();
         await context.addCookies([
             { name: 'app_initialized', value: 'true', path: '/', domain: 'www.yutovo.ru' },
+            { name: 'language', value: 'en_EN', path: '/', domain: 'www.yutovo.ru' },
         ]);
         await page.goto(address);
         await page.waitForTimeout(6000);

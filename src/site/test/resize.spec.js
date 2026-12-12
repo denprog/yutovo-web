@@ -50,7 +50,7 @@ test.describe('Editor resize', () =>
         await page.waitForTimeout(1000);
         const large = await getSizes();
 
-        await page.setViewportSize({ width: 1280, height: 600 });
+        await page.setViewportSize({ width: 1280, height: 700 });
         await page.waitForTimeout(1000);
         const medium = await getSizes();
 

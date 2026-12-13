@@ -6,9 +6,9 @@
                 <q-card-section>
                     <q-form @submit="onSubmit" @reset="onReset" class="q-sm">
                         <div class="text-blue text-h5">{{ $t('Change password') }}</div>
-                        <q-input class="q-pa-none" square v-model="password" lazy-rules :rules="[this.required]" id="password" type="password" 
+                        <q-input class="q-pa-none" square ref="passwordRef" v-model="password" lazy-rules :rules="[this.required]" id="password" type="password"
                             v-bind:label="$t('old password')" />
-                        <q-input class="q-pa-none" square v-model="newPassword" lazy-rules :rules="[this.required]" id="newPassword" type="password" 
+                        <q-input class="q-pa-none" square ref="newPasswordRef" v-model="newPassword" lazy-rules :rules="[this.required]" id="newPassword" type="password"
                             v-bind:label="$t('new password')" />
                         <q-input class="q-pb-lg" ref="repasswordRef" square v-model="repassword" lazy-rules :rules="[this.required, this.diffPassword]" 
                             id="repassword" type="password" v-bind:label="$t('repeate password')" />
@@ -24,8 +24,8 @@
                         </template>
                         <p class="text-grey-6" v-if="lastErrorState != ''">{{ lastErrorState }}</p>
                         <div class="q-pa-md q-gutter-sm">
-                            <q-btn unelevated class="bg-primary text-white" @click="onSendCode" 
-                                :disabled="password == '' || newPassword == '' || repassword == '' || captcha == ''" 
+                            <q-btn unelevated class="bg-primary text-white" @click="onSendCode"
+                                :disabled="password == '' || newPassword == '' || repassword == '' || (isProduction && captcha == '')"
                                 v-bind:label="$t('Send code')" />
                             <q-btn unelevated class="text-blue" type="reset" v-bind:label="$t('Cancel')" v-close-popup />
                         </div>
@@ -64,8 +64,10 @@ export default
     {
         const changePasswordDialog = ref(null);
         const password = ref('');
+        const passwordRef = ref(null);
         const newPassword = ref('');
-        const repassword = ref(null);
+        const newPasswordRef = ref(null);
+        const repassword = ref('');
         const repasswordRef = ref(null);
         const captcha = ref('');
         const captchaRef = ref(null);
@@ -111,6 +113,22 @@ export default
             return (val === newPassword.value || tr.t('Passwords are not identical'));
         };
 
+        const validateAllFields = () =>
+        {
+            const fieldRefs = [passwordRef, newPasswordRef, repasswordRef, captchaRef];
+            let valid = true;
+            for (const fieldRef of fieldRefs)
+            {
+                if (fieldRef.value)
+                {
+                    fieldRef.value.validate();
+                    if (fieldRef.value.hasError)
+                        valid = false;
+                }
+            }
+            return valid;
+        };
+
         const onRefreshCaptcha = () =>
         {
             store.commit('login/setLastError', '');
@@ -138,6 +156,8 @@ export default
         const onSendCode = () =>
         {
             store.commit('login/setLastError', '');
+            if (!validateAllFields())
+                return;
 
             api.post('/auth/send-email-code',
                 {
@@ -166,9 +186,10 @@ export default
         const onSubmit = () =>
         {
             store.commit('login/setLastError', '');
-            repasswordRef.value.validate();
+            if (!validateAllFields())
+                return;
 
-            api.post('/service/set-user-settings', 
+            api.post('/service/set-user-settings',
                 {
                     old_password: password.value,
                     password: newPassword.value,
@@ -214,7 +235,9 @@ export default
             onSendCode,
             onRefreshCaptcha,
             password,
+            passwordRef,
             newPassword,
+            newPasswordRef,
             repassword,
             repasswordRef,
             captchaImageRef,

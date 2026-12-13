@@ -6,7 +6,7 @@
                 <q-card-section>
                     <q-form @submit="onSubmit" @reset="onReset" class="q-sm">
                         <div class="text-blue text-h5">{{ $t('e-mail') }}</div>
-                        <q-input class="q-pa-none" square ref="newEmailRef" v-model="newEmail" lazy-rules :rules="[this.required]" v-bind:label="$t('new e-mail')" />
+                        <q-input class="q-pa-none" square ref="newEmailRef" v-model="newEmail" lazy-rules :rules="[this.required, this.isEmail]" v-bind:label="$t('new e-mail')" />
                         <br/>
                         <q-img class="q-pa-none" :src="captchaImageRef" />
                         <div class="text-grey-6">{{ $t('Type the symbols above:') }}</div>
@@ -19,7 +19,7 @@
                         </template>
                         <p class="text-grey-6" v-if="lastErrorState != ''">{{ lastErrorState }}</p>
                         <div class="q-pa-md q-gutter-sm">
-                            <q-btn unelevated class="bg-primary text-white" @click="onSendCode" :disabled="newEmail == '' || captcha == ''" v-bind:label="$t('Send code')" />
+                            <q-btn unelevated class="bg-primary text-white" @click="onSendCode" :disabled="newEmail == '' || (isProduction && captcha == '')" v-bind:label="$t('Send code')" />
                             <q-btn unelevated class="text-blue" type="reset" v-bind:label="$t('Cancel')" v-close-popup />
                         </div>
                         <q-input ref="emailCodeRef" v-model="emailCode" square v-if="emailCodeSent == true" v-bind:label="$t('Enter code from the e-mail')" />
@@ -92,6 +92,28 @@ export default
             return (val && val.length > 0 || tr.t('The field must be filled'));
         };
 
+        const isEmail = (val) =>
+        {
+            const emailPattern = /^(?=[a-zA-Z0-9@._%+-]{6,254}$)[a-zA-Z0-9._%+-]{1,64}@(?:[a-zA-Z0-9-]{1,63}\.){1,8}[a-zA-Z]{2,63}$/;
+            return (emailPattern.test(val) || tr.t('Enter a correct e-mail'));
+        };
+
+        const validateAllFields = () =>
+        {
+            const fieldRefs = [newEmailRef, captchaRef];
+            let valid = true;
+            for (const fieldRef of fieldRefs)
+            {
+                if (fieldRef.value)
+                {
+                    fieldRef.value.validate();
+                    if (fieldRef.value.hasError)
+                        valid = false;
+                }
+            }
+            return valid;
+        };
+
         const lastErrorState = computed(
             {
                 get: () => (tr.t(store.state.login.last_error))
@@ -124,6 +146,8 @@ export default
         const onSendCode = () =>
         {
             store.commit('login/setLastError', '');
+            if (!validateAllFields())
+                return;
 
             api.post('/auth/send-email-code',
                 {
@@ -152,7 +176,8 @@ export default
         const onSubmit = () =>
         {
             store.commit('login/setLastError', '');
-            newEmailRef.value.validate();
+            if (!validateAllFields())
+                return;
 
             api.post('/service/set-user-settings', 
                 {
@@ -193,6 +218,7 @@ export default
             changeEmailDialog,
             newEmail,
             required,
+            isEmail,
             lastErrorState,
             onSubmit,
             onReset,

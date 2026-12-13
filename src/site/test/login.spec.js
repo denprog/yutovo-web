@@ -68,6 +68,81 @@ test.describe('Login', () =>
         await utils.logout(page);
     });
 
+    test('change password', async ({ page }) =>
+    {
+        await page.waitForTimeout(1000);
+        await utils.login(page, 'test1', '11');
+        await page.waitForTimeout(1000);
+
+        //open the user account dialog and switch to the password change dialog
+        await page.locator('#login').click();
+        await page.waitForTimeout(1000);
+        await page.locator("xpath=//button[contains(., 'Change password')]").first().click();
+        await page.waitForTimeout(1000);
+
+        await page.locator("xpath=//input[@aria-label='old password']").fill('11');
+        await page.locator("xpath=//input[@aria-label='new password']").fill('22');
+        await page.locator("xpath=//input[@aria-label='repeate password']").fill('33');
+
+        //mismatched passwords must not send the e-mail code
+        await page.locator("xpath=//button[contains(., 'Send code')]").first().click();
+        await page.waitForTimeout(2000);
+        expect(await page.locator("xpath=//input[@aria-label='Enter code from the e-mail']").count()).toBe(0);
+        expect(await page.locator('.q-dialog').textContent()).toContain('Passwords are not identical');
+
+        //matching passwords send the code and change the password
+        await page.locator("xpath=//input[@aria-label='repeate password']").fill('22');
+        await page.locator("xpath=//button[contains(., 'Send code')]").first().click();
+        await page.waitForSelector("xpath=//input[@aria-label='Enter code from the e-mail']", { timeout: 10000 });
+
+        await page.locator("xpath=//input[@aria-label='Enter code from the e-mail']").fill('123456');
+        await page.locator("xpath=//button[contains(., 'Change password')]").first().click();
+        await page.locator('.q-dialog').waitFor({ state: 'hidden', timeout: 10000 });
+
+        //the password was changed, the new one must log in
+        await utils.logout(page);
+        await utils.login(page, 'test1', '22');
+        const c = await page.locator('#login').textContent({ timeout: 10000 });
+        expect(c).toBe('test1');
+        await utils.logout(page);
+    });
+
+    test('change e-mail', async ({ page }) =>
+    {
+        await page.waitForTimeout(1000);
+        await utils.login(page, 'test1', '11');
+        await page.waitForTimeout(1000);
+
+        //open the user account dialog and switch to the e-mail change dialog
+        await page.locator('#login').click();
+        await page.waitForTimeout(1000);
+        await page.locator("xpath=//button[contains(., 'Change e-mail')]").first().click();
+        await page.waitForTimeout(1000);
+
+        //an incorrect e-mail must not send the code
+        await page.locator("xpath=//input[@aria-label='new e-mail']").fill('not-an-email');
+        await page.locator("xpath=//button[contains(., 'Send code')]").first().click();
+        await page.waitForTimeout(2000);
+        expect(await page.locator("xpath=//input[@aria-label='Enter code from the e-mail']").count()).toBe(0);
+        expect(await page.locator('.q-dialog').textContent()).toContain('Enter a correct e-mail');
+
+        //a correct e-mail sends the code and changes the e-mail
+        await page.locator("xpath=//input[@aria-label='new e-mail']").fill('test1new@mail.ru');
+        await page.locator("xpath=//button[contains(., 'Send code')]").first().click();
+        await page.waitForSelector("xpath=//input[@aria-label='Enter code from the e-mail']", { timeout: 10000 });
+
+        await page.locator("xpath=//input[@aria-label='Enter code from the e-mail']").fill('123456');
+        await page.locator("xpath=//button[contains(., 'Change e-mail')]").first().click();
+        await page.locator('.q-dialog').waitFor({ state: 'hidden', timeout: 10000 });
+
+        const res = await conn.query("select email from users where login='test1'");
+        expect(res.rows[0].email).toBe('test1new@mail.ru');
+
+        //restore the original e-mail for the other tests
+        await conn.query("update users set email='test1@mail.ru' where login='test1'");
+        await utils.logout(page);
+    });
+
     test('login and logout two users', async ({ page, context }) =>
     {
         await page.waitForTimeout(1000);

@@ -1,5 +1,5 @@
 # Yutovo project
-Yutovo is a powerful calculator with graphical representation of mathematics operations inside a text editor.
+Yutovo is a visual math notebook.
 
 Yutovo web is an application for a web page that implements computing and text editing. It is based on [Quasar](https://github.com/quasarframework/quasar/) and [Vue.JS](https://github.com/vuejs/core). Other libraries in the project are written in C++.
 

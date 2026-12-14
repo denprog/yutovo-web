@@ -225,8 +225,8 @@ export default
                     {
                         meta:
                         {
-                            title: { name: 'title', content: 'Ютово калькулятор' },
-                            description: { name: 'description', content: 'Удобный графический (как на бумаге) калькулятор в текстовом редакторе' },
+                            title: { name: 'title', content: 'Ютово математический блокнот' },
+                            description: { name: 'description', content: 'Удобный наглядный математический блокнот (как на бумаге)' },
                             keywords: { name: 'keywords', content: 'калькулятор, математика, физика, вычисления, расчеты, арифметика' }
                         }
                     })
@@ -237,8 +237,8 @@ export default
                     {
                         meta:
                         {
-                            title: { name: 'title', content: 'Yutovo calculator' },
-                            description: { name: 'description', content: 'Convenient graphical (as on paper) calculator in a text editor', },
+                            title: { name: 'title', content: 'Yutovo math notebook' },
+                            description: { name: 'description', content: 'Convenient visual math notebook (as on paper)', },
                             keywords: { name: 'keywords', content: 'calculator, mathematics, physics, calculations, solvings, arithmetics' }
                         }
                     })
@@ -456,7 +456,7 @@ export default
         onLanguage()
         {
             this.store.commit('editor/setLanguage', this.locale);
-            document.title = this.$t('Yutovo - visual online calculator');
+            document.title = this.$t('Yutovo - visual online math notebook');
             var lang = 'en_EN';
             switch (this.locale)
             {

@@ -2,7 +2,7 @@ export default {
     yutovo_caption: 'Yutovo',
     Yutovo: 'Yutovo',
 
-    'Yutovo - visual online calculator': 'Yutovo - der anschauliche Online-Rechner',
+    'Yutovo - visual online math notebook': 'Yutovo - das anschauliche Online-Mathe-Notizbuch',
 
     'Ok': 'OK',
     'Unknown command': 'Unbekannter Befehl',
@@ -477,7 +477,7 @@ export default {
     'login or e-mail': 'Login oder E-Mail',
 
     'About': 'Über das Projekt',
-    about_yutovo: 'Yutovo ist ein leistungsstarker Rechner für die Lösung vielfältiger mathematischer, physikalischer und alltäglicher Aufgaben.\
+    about_yutovo: 'Yutovo ist ein anschauliches mathematisches Notizbuch für die Lösung vielfältiger mathematischer, physikalischer und alltäglicher Aufgaben.\
         Im Gegensatz zu anderen Programmen führt Yutovo Berechnungen genauso aus, wie Sie es auf Papier tun.\
         Das liegt daran, dass die allgemein übliche mathematische Schreibweise und keine zeichenbasierte verwendet wird.\
         Yutovo ist eine Lösung für ein breites Spektrum an arithmetischen, technischen und weiteren Aufgaben.\

@@ -1098,7 +1098,7 @@ export default defineComponent(
             this.can_undo = event.detail.can_undo == 1
             this.can_redo = event.detail.can_redo == 1
 
-            document.title = this.$t('Yutovo - visual online calculator')
+            document.title = this.$t('Yutovo - visual online math notebook')
         },
 
         onScaleDec()

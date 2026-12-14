@@ -1,7 +1,7 @@
 export default {
     yutovo_caption: 'Yutovo',
 
-    about_yutovo: 'Yutovo is a powerful and simple calculator for solving various mathematical, physical and daily tasks.\
+    about_yutovo: 'Yutovo is a visual math notebook for solving various mathematical, physical and daily tasks.\
         Unlike any other such programs, Yutovo does calculations the same way you do them on paper.\
         That’s because it uses conventional graphical mathematics syntax instead of string one.\
         Because Yutovo is an all-in-one solution to everything from everyday arithmetic to engineering solving.\

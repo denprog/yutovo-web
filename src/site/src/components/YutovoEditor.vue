@@ -2020,6 +2020,7 @@ function initModule()
             console.error('WASM ABORT:', what);
             if (typeof Error !== 'undefined')
                 console.error(new Error().stack);
+            alert('WASM ABORT: ' + what + ' You will need to reload the page.');
         },
 
         onRuntimeInitialized: function()

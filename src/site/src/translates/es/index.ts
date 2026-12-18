@@ -350,6 +350,7 @@ export default {
     'German_male': 'Alemán',
     'French_male': 'Francés',
     'Italian_male': 'Italiano',
+    'Dutch_male': 'Neerlandés',
     'Indentation': 'Indentación',
     'Tabs': 'Tabulaciones',
     'Spaces': 'Espacios',

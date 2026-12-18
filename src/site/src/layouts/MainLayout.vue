@@ -163,6 +163,11 @@ export default
                 lang = 'it_IT';
                 this.locale = 'it';
             }
+            else if (navigator.language.startsWith('nl'))
+            {
+                lang = 'nl_NL';
+                this.locale = 'nl';
+            }
 
             const store = useStore();
             store.commit('editor/setLanguage', this.locale);
@@ -197,6 +202,8 @@ export default
                 this.locale = 'fr';
             else if (lang == 'it_IT')
                 this.locale = 'it';
+            else if (lang == 'nl_NL')
+                this.locale = 'nl';
             else
                 this.locale = 'en';
             const store = useStore();
@@ -368,7 +375,8 @@ export default
                 { value: 'pt_BR', label: 'Português brasileiro' },
                 { value: 'de', label: 'Deutsch' },
                 { value: 'fr', label: 'Français' },
-                { value: 'it', label: 'Italiano' }
+                { value: 'it', label: 'Italiano' },
+                { value: 'nl', label: 'Nederlands' }
             ]
         }
     },
@@ -477,6 +485,9 @@ export default
                 break;
             case 'it':
                 lang = 'it_IT';
+                break;
+            case 'nl':
+                lang = 'nl_NL';
                 break;
             }
             Cookies.set('language', lang, {path: '/', expires: '30d'});

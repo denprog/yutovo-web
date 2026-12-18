@@ -28,6 +28,8 @@ const mutation: MutationTree<EditorInterface> =
             state.language = 'fr';
         else if (language.startsWith('it'))
             state.language = 'it';
+        else if (language.startsWith('nl'))
+            state.language = 'nl';
         else
             state.language = 'en';
     },

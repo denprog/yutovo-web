@@ -134,4 +134,13 @@ test.describe('Solve', () =>
         await page.waitForTimeout(3000);
         expect(await utils.documentContains(page, "Errore di sintassi")).toBe(true);
     });
+
+test('syntax error for 234 & 456= in Dutch', async ({ page }) =>
+    {
+        await utils.setLanguage(page, 'Nederlands');
+        await utils.insertCode(page);
+        await utils.writeText(page, '234 & 456=');
+        await page.waitForTimeout(3000);
+        expect(await utils.documentContains(page, "Syntaxfout")).toBe(true);
+    });
 });

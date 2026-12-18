@@ -22,6 +22,7 @@ export default {
     'German_male': 'German',
     'French_male': 'French',
     'Italian_male': 'Italian',
+    'Dutch_male': 'Dutch',
 
     'Send Feedback': 'Send Feedback',
     'Your name': 'Your name',

@@ -333,7 +333,8 @@ export default
             { value: 'Portuguese',  label: tr.t('Portuguese_male') },
             { value: 'German',  label: tr.t('German_male') },
             { value: 'French',  label: tr.t('French_male') },
-            { value: 'Italian',  label: tr.t('Italian_male') }
+            { value: 'Italian',  label: tr.t('Italian_male') },
+            { value: 'Dutch',  label: tr.t('Dutch_male') }
         ]);
 
         const languageToInt = language =>
@@ -343,7 +344,8 @@ export default
             language === 'pt_BR' ? 4 :
             language === 'de' ? 5 :
             language === 'fr' ? 6 :
-            language === 'it' ? 7 : 0;
+            language === 'it' ? 7 :
+            language === 'nl' ? 8 : 0;
 
         const language = ref(
             typeof store.state.editor.config.language === 'undefined' ? 

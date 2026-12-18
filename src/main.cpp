@@ -2573,6 +2573,8 @@ EM_JS(int, GetLanguage, (),
                     return 6;
                 if (lang.startsWith("it"))
                     return 7;
+                if (lang.startsWith("nl"))
+                    return 8;
                 return 0;
             }
         }

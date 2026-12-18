@@ -351,6 +351,7 @@ export default {
     'German_male': 'Alemão',
     'French_male': 'Francês',
     'Italian_male': 'Italiano',
+    'Dutch_male': 'Holandês',
     'Indentation': 'Recuo',
     'Tabs': 'Tabulações',
     'Spaces': 'Espaços',

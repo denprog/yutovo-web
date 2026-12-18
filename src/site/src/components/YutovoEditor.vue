@@ -1329,6 +1329,8 @@ function newDocument(event: any)
                 return 6;
             if (l === 'it')
                 return 7;
+            if (l === 'nl')
+                return 8;
             return 0;
         };
         api.post('/service/new-document',
@@ -2178,7 +2180,7 @@ function initModule()
                         doc += route.params.dir5 + '/';
                     doc += route.params.filename;
                     doc = doc.replaceAll(/\\/g, '/');
-                    if (['en', 'ru', 'es', 'pt_BR', 'de', 'fr', 'it'].includes(route.params.language))
+                    if (['en', 'ru', 'es', 'pt_BR', 'de', 'fr', 'it', 'nl'].includes(route.params.language))
                         s.commit('editor/setLanguage', route.params.language);
                     window.dispatchEvent(new CustomEvent('loadLibraryDocument',
                         {
@@ -2206,6 +2208,8 @@ function initModule()
                             lang = 'fr';
                         else if (navigator.language.startsWith('it'))
                             lang = 'it';
+                        else if (navigator.language.startsWith('nl'))
+                            lang = 'nl';
                         let fp = '/Others/First page.yut';
                         if (lang == 'ru')
                             fp = '/Другое/Первая страница.yut';
@@ -2219,6 +2223,8 @@ function initModule()
                             fp = '/Divers/Première page.yut';
                         else if (lang == 'it')
                             fp = '/Altro/Prima pagina.yut';
+                        else if (lang == 'nl')
+                            fp = '/Overig/Eerste pagina.yut';
                         window.dispatchEvent(new CustomEvent('loadLibraryDocument',
                             {
                                 detail:

@@ -351,6 +351,7 @@ export default {
     'German_male': 'Deutsch',
     'French_male': 'Französisch',
     'Italian_male': 'Italienisch',
+    'Dutch_male': 'Niederländisch',
     'Indentation': 'Einrückung',
     'Tabs': 'Tabulatoren',
     'Spaces': 'Leerzeichen',

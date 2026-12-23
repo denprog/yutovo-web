@@ -479,6 +479,7 @@ const findReplaceMode = ref(false);
 const promptItems = ref<string[]>([]);
 const promptPos = ref<PromptPos>({ x: 0, y: 0 });
 const jsonClipboard = ref('');
+const jsonClipboardText = ref('');
 let handlePaste: ((e: ClipboardEvent) => void) | null = null;
 let handleKeydown: ((e: KeyboardEvent) => void) | null = null;
 const current_document = ref('');
@@ -606,6 +607,7 @@ async function onCopy()
                 })
             ]);
             jsonClipboard.value = clipboard_json;
+            jsonClipboardText.value = clipboard_text;
         }
         else
         {
@@ -624,6 +626,7 @@ async function onCopy()
             }
             await navigator.clipboard.write([new ClipboardItem(items)]);
             jsonClipboard.value = '';
+            jsonClipboardText.value = '';
         }
     }
     catch (err)
@@ -656,6 +659,7 @@ async function onCut()
                 })
             ]);
             jsonClipboard.value = clipboard_json;
+            jsonClipboardText.value = clipboard_text;
         }
         else
         {
@@ -674,6 +678,7 @@ async function onCut()
             }
             await navigator.clipboard.write([new ClipboardItem(items)]);
             jsonClipboard.value = '';
+            jsonClipboardText.value = '';
         }
     }
     catch (err)
@@ -2054,7 +2059,7 @@ function initModule()
                     Module.cwrap('OnFocusOut', 'void', [])();
                 });
 
-            handlePaste = function(e: ClipboardEvent)
+            handlePaste = async function(e: ClipboardEvent)
                 {
                     const activeEl = document.activeElement;
                     if (activeEl && activeEl.tagName === 'INPUT' || activeEl && activeEl.tagName === 'TEXTAREA')
@@ -2107,7 +2112,39 @@ function initModule()
                     if (!hasData)
                     {
                         const text = clipboardData.getData('text/plain');
-                        if (text)
+                        //the paste event delivers only the well known types: the elements type lives in the async clipboard
+                        if (!navigator.userAgent.toLowerCase().includes('firefox'))
+                        {
+                            try
+                            {
+                                const data = await navigator.clipboard.read();
+                                for (let i = 0; i < data.length; i++)
+                                {
+                                    if (data[i].types.includes('web yutovo/elements'))
+                                    {
+                                        const blob = await data[i].getType('web yutovo/elements');
+                                        const json = await blob.text();
+                                        if (json != '')
+                                        {
+                                            Module.cwrap('SetClipboardJson', 'void', ['string'])(json);
+                                            hasData = true;
+                                            break;
+                                        }
+                                    }
+                                }
+                            }
+                            catch (err)
+                            {
+                            }
+                        }
+                        //Firefox cannot write the elements type into the system clipboard: the copy keeps its json in the page,
+                        //the paste event delivers only the plain text of the same copy - the matching text identifies it
+                        if (!hasData && text && jsonClipboard.value != '' && text == jsonClipboardText.value)
+                        {
+                            Module.cwrap('SetClipboardJson', 'void', ['string'])(jsonClipboard.value);
+                            hasData = true;
+                        }
+                        else if (!hasData && text)
                         {
                             Module.cwrap('SetClipboardText', 'void', ['string'])(text);
                             hasData = true;

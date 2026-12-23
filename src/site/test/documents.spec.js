@@ -483,6 +483,96 @@ test.describe('Documents', () =>
         expect(await utils.documentContains(page, 'test_1document_')).toBe(true);
     });
 
+    test('copy-paste a formula keeps natural elements', async ({ page, context }) =>
+    {
+        await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+        await utils.login(page, 'test1', '11');
+        await page.waitForTimeout(4000);
+
+        await page.waitForSelector('#canvas', { timeout: 10000 });
+        await page.waitForTimeout(2000);
+
+        //type the formula 2+3= and wait for the solve
+        await page.locator('#insert-calculator-button').evaluate((el) => el.click());
+        await page.waitForTimeout(500);
+        await utils.writeText(page, '2+3=');
+        await page.waitForTimeout(2500);
+
+        //select the whole formula and copy it
+        await page.keyboard.press('Home');
+        await page.keyboard.press('Home');
+        await page.keyboard.press('Home');
+        await page.keyboard.press('Shift+ArrowRight');
+        await page.waitForTimeout(500);
+        await utils.copy(page);
+        await page.waitForTimeout(1500);
+
+        //paste into a nearby empty code block with Ctrl+V
+        await page.keyboard.press('End');
+        await page.locator('#insert-calculator-button').evaluate((el) => el.click());
+        await page.waitForTimeout(800);
+        await page.keyboard.press('Control+v');
+        await page.waitForTimeout(1500);
+
+        //the pasted formula keeps the natural elements, not a flat text
+        const html = await page.evaluate(() => window.getHtml());
+        expect((html.match(/<math /g) || []).length).toBe(2);
+        expect(html.includes('<mo>+</mo>')).toBe(true);
+        expect(html.includes('<mi>2+3=5.</mi>')).toBe(false);
+    });
+
+    test('paste a formula copied in the same page keeps natural elements without the elements clipboard type', async ({ page, context }) =>
+    {
+        await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+
+        //the Firefox clipboard condition: the copy writes only the plain text, the elements json stays in the page
+        await page.addInitScript(() =>
+        {
+            Object.defineProperty(navigator, 'userAgent',
+                { get: () => 'Mozilla/5.0 (X11; Linux x86_64; rv:130.0) Gecko/20100101 Firefox/130.0' });
+        });
+        await page.goto(address);
+        await page.waitForTimeout(4000);
+        await utils.login(page, 'test1', '11');
+        await page.waitForTimeout(4000);
+
+        await page.waitForSelector('#canvas', { timeout: 10000 });
+        await page.waitForTimeout(2000);
+
+        //type the formula 2+3= and wait for the solve
+        await page.locator('#insert-calculator-button').evaluate((el) => el.click());
+        await page.waitForTimeout(500);
+        await utils.writeText(page, '2+3=');
+        await page.waitForTimeout(2500);
+
+        //select the whole formula and copy it
+        await page.keyboard.press('Home');
+        await page.keyboard.press('Home');
+        await page.keyboard.press('Home');
+        await page.keyboard.press('Shift+ArrowRight');
+        await page.waitForTimeout(500);
+        await utils.copy(page);
+        await page.waitForTimeout(1500);
+
+        //the system clipboard carries only the plain text in this condition
+        const types = await page.evaluate(async () => (await navigator.clipboard.read()).flatMap((d) => d.types));
+        expect(types).toContain('text/plain');
+        expect(types).not.toContain('web yutovo/elements');
+
+        //paste into a nearby empty code block with Ctrl+V
+        await page.keyboard.press('End');
+        await page.locator('#insert-calculator-button').evaluate((el) => el.click());
+        await page.waitForTimeout(800);
+        await page.keyboard.press('Control+v');
+        await page.waitForTimeout(1500);
+
+        //the pasted formula keeps the natural elements, not a flat text
+        const html = await page.evaluate(() => window.getHtml());
+        expect((html.match(/<math /g) || []).length).toBe(2);
+        expect(html.includes('<mo>+</mo>')).toBe(true);
+        expect(html.includes('<mi>2+3=5.</mi>')).toBe(false);
+    });
+
     test('copy an image into the system clipboard as PNG', async ({ page, context }) =>
     {
         await context.grantPermissions(['clipboard-read', 'clipboard-write']);

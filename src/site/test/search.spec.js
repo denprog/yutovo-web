@@ -302,4 +302,68 @@ test.describe('Search', () =>
         await page.keyboard.press('Control+z');
         await expect.poll(() => utils.documentContains(page, 'abab')).toBe(true);
     });
+
+    test('a phrase crossing a line break is found and replaced; a selection of several lines prefills the find input', async ({ page }) =>
+    {
+        //a long paragraph wraps into several lines
+        const tail = 'zeta'.repeat(12);
+        const text = Array(30).fill('alpha beta gamma').join(' ') + ' ' + tail;
+        //the caret of a fresh document sits inside the calculator, where the spaces are dropped, and the block covers the
+        //whole canvas of an empty document - leave it with the keyboard and start a paragraph of its own below it
+        await page.locator('#canvas').evaluate((el) => el.focus());
+        await page.keyboard.press('End');
+        await page.keyboard.press('ArrowRight');
+        await page.keyboard.press('ArrowRight');
+        await page.waitForTimeout(300);
+        await page.keyboard.press('Enter');
+        await page.waitForTimeout(300);
+        await page.evaluate((t) =>
+        {
+            Module.cwrap('SetClipboardText', 'void', ['string'])(t);
+            Module.cwrap('OnPaste', 'void', [])();
+        }, text);
+        await expect.poll(() => utils.documentContains(page, text)).toBe(true);
+
+        //the caret is at the end of the paragraph: a whole line selected with the keyboard is kept as the row of the paragraph
+        await page.keyboard.press('Shift+Home');
+        await page.waitForTimeout(300);
+        await utils.openFind(page);
+        const line = await page.locator('#find-input').inputValue();
+        expect(text.endsWith(line)).toBe(true);
+        expect(line.length).toBeGreaterThan(20);
+
+        //closing clears the selection - return to the end of the paragraph. The last line together with the line above
+        //cross a line break, and the whole selected text prefills the find input
+        await page.keyboard.press('Escape');
+        await expect(page.locator('#find-input')).toBeHidden();
+        await page.keyboard.press('Control+End');
+        await page.keyboard.press('Shift+Home');
+        await page.waitForTimeout(300);
+        //the caret stands at the line start - the upward selection reaches the start of the line above
+        await page.keyboard.press('Shift+ArrowUp');
+        await page.waitForTimeout(300);
+        await utils.openFind(page);
+        const lines = await page.locator('#find-input').inputValue();
+        expect(text.endsWith(lines)).toBe(true);
+        expect(lines.length).toBeGreaterThan(line.length);
+
+        //every match is found - the ones crossing the line breaks included (the current one depends on the caret and
+        //the selection left by the previous search, so only the total is checked)
+        await page.locator('#find-input').fill('gamma alpha beta');
+        await expect(page.locator('#find-count')).toHaveText(/\/29$/);
+
+        //replace-all replaces every match as a whole
+        await utils.openReplace(page);
+        await page.locator('#replace-input').fill('X');
+        await page.locator('#replace-all-button').click();
+        await expect(page.locator('#find-count')).toHaveText('Not found');
+        const replaced = 'alpha beta ' + Array(29).fill('X').join(' ') + ' gamma ' + tail;
+        await expect.poll(() => utils.documentContains(page, replaced)).toBe(true);
+
+        //one undo step returns the whole text, and the matches with it
+        await page.locator('#canvas').evaluate((el) => el.focus());
+        await page.keyboard.press('Control+z');
+        await expect.poll(() => utils.documentContains(page, text)).toBe(true);
+        await expect(page.locator('#find-count')).toHaveText(/\/29$/);
+    });
 });

@@ -139,4 +139,7 @@ export default {
     'Replace all': 'Replace all',
     'Replace the current match': 'Replace the current match and find the next one',
     'Replace every match': 'Replace every match in the document',
+
+    //the settings dialog
+    'The field must be inside {min} and {max}': 'The field must be inside {min} and {max}',
 };

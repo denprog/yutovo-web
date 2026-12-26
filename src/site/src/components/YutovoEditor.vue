@@ -345,6 +345,8 @@ import PlotFormatDialog from 'layouts/PlotFormatDialog.vue'
 import MatrixSizeDialog from 'layouts/MatrixSizeDialog.vue'
 import PromptDialog from 'layouts/PromptDialog.vue'
 import FindPanel from 'layouts/FindPanel.vue'
+import { loadStoredSettings } from 'src/store/editor/storage'
+import { hasResultSettings, withUserResultSettings } from 'components/user_settings'
 
 declare var Module: any;
 
@@ -1318,6 +1320,7 @@ function newDocument(event: any)
     const proceed = function()
     {
         window.newDocument = false;
+        (window as any).new_document_defaults = event.detail == null; //a new empty document takes the result settings stored in the user settings
         const langToInt = function(l: string)
         {
             if (l === 'en')
@@ -1384,6 +1387,7 @@ function newDocument(event: any)
             .catch(
                 function(resp: any)
                 {
+                    (window as any).new_document_defaults = false;
                     console.log(resp);
                 });
     };
@@ -1837,7 +1841,14 @@ function loadResult(event: any)
                 last_documents.value.push(last_document_id);
         }
         window.loading = true;
-        store.commit('editor/setConfig', JSON.parse(config));
+        let config_json = JSON.parse(config);
+        if ((window as any).new_document_defaults)
+        {
+            (window as any).new_document_defaults = false;
+            if (hasResultSettings(store.state.editor.settings))
+                config_json = withUserResultSettings(config_json, store.state.editor.settings);
+        }
+        store.commit('editor/setConfig', config_json);
     }
     else
     {
@@ -2285,6 +2296,11 @@ function initModule()
 
             (function doAuthThenDocumentLoad()
             {
+                //the settings of this browser are applied at once, the settings of a logged in user override them
+                const stored_settings = loadStoredSettings();
+                if (stored_settings)
+                    s.commit('editor/setSettings', stored_settings);
+
                 //the refresh cookie is HttpOnly, so its presence cannot be checked here
                 return api.post('/auth/refresh-token', {})
                     .then(

@@ -348,6 +348,86 @@ async function setSettingsLanguage(page, language)
     await clickOk(page, 'config-dialog');
 }
 
+//Open the settings dialog, optionally switching it to the given page: system, documents, interface, fonts, colors, computation, result
+async function openSettings(page, page_name)
+{
+    await jsClick(page, '#show-settings');
+    await page.locator('#settings-dialog').waitFor({ state: 'visible', timeout: 5000 });
+    if (page_name)
+        await settingsPage(page, page_name);
+}
+
+//Switch the settings dialog to the page
+async function settingsPage(page, page_name)
+{
+    await page.locator('#settings-page-' + page_name).first().evaluate((el) => el.click());
+    await page.waitForTimeout(300);
+}
+
+//The user settings stored in the local storage of the browser
+async function getStoredSettings(page)
+{
+    return await page.evaluate(() => JSON.parse(localStorage.getItem('yutovo-user-settings') || 'null'));
+}
+
+//Set the value of a numeric field of the settings dialog, the fields are found by data-testid
+async function setSettingsNumber(page, testid, value)
+{
+    await page.getByTestId(testid).fill(String(value));
+    await page.waitForTimeout(300);
+}
+
+//The value of a numeric field of the settings dialog
+async function getSettingsNumber(page, testid)
+{
+    return await page.getByTestId(testid).inputValue();
+}
+
+//The units suffix of a numeric field of the settings dialog
+async function getSettingsSuffix(page, testid)
+{
+    return await page.locator(`#settings-dialog .q-field:has([data-testid='${testid}']) .q-field__suffix`).textContent();
+}
+
+//Choose an option of a select of the settings dialog
+async function setSettingsSelect(page, testid, option)
+{
+    await jsClick(page, `[data-testid='${testid}']`);
+    await page.waitForTimeout(500);
+    const menuOptionXpath =
+        "//div[contains(@class, 'q-menu')]//div[contains(@class, 'q-item')]" +
+        `[contains(normalize-space(.), '${option}')]`;
+    await page.locator(`xpath=${menuOptionXpath}`).first().evaluate((el) => el.click());
+    await page.waitForTimeout(500);
+}
+
+//The selected option of a select of the settings dialog
+async function getSettingsSelect(page, testid)
+{
+    return await page.getByTestId(testid).evaluate((el) => el.closest('.q-select').querySelector('.q-select__selected-value').textContent);
+}
+
+//The checked state of a checkbox of the settings dialog: the quasar checkbox keeps the state in the class
+//of its inner element, the native input is not checked
+async function isSettingsChecked(page, id)
+{
+    return await page.locator('#' + id).evaluate((el) => el.querySelector('.q-checkbox__inner').classList.contains('q-checkbox__inner--truthy'));
+}
+
+//Switch the tab of the result settings of the settings dialog: real, integer, rational, complex
+async function settingsResultTab(page, name)
+{
+    await jsClick(page, `[data-testid='settings-result-tab-${name}']`);
+    await page.waitForTimeout(300);
+}
+
+//Press OK or Cancel of the settings dialog; the buttons are looked up by type because their labels follow the interface language
+async function settingsClick(page, button)
+{
+    await jsClick(page, `#settings-dialog button[type='${button === 'OK' ? 'submit' : 'reset'}']`);
+    await page.waitForTimeout(500);
+}
+
 async function saveDialogClick(page, button)
 {
     const xpath = `//div[@role='dialog']//button[contains(., '${button}')]`;
@@ -421,6 +501,9 @@ async function clearTestUser(client)
     );
     await client.query("update users set language='' where login='test1'");
     await client.query("update users set language='' where login='test2'");
+    //the user settings of the settings dialog must not leak from one test to another
+    await client.query("update users set settings=null where login='test1'");
+    await client.query("update users set settings=null where login='test2'");
     for (const [login, email, name, pwd] of [
         ['test1', 'test1@mail.ru', 'test1', '11'],
         ['test2', 'test2@mail.ru', 'test2', '11'],
@@ -540,6 +623,17 @@ module.exports =
     clickConfirmYes,
     clickConfirmNo,
     setSettingsLanguage,
+    openSettings,
+    settingsPage,
+    getStoredSettings,
+    setSettingsNumber,
+    getSettingsNumber,
+    getSettingsSuffix,
+    setSettingsSelect,
+    getSettingsSelect,
+    isSettingsChecked,
+    settingsResultTab,
+    settingsClick,
     saveDialogClick,
     closeDialogIfPresent,
     getDbConnection,

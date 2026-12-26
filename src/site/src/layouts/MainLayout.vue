@@ -29,7 +29,7 @@
                         </template>
                     </q-select>
 
-                    <q-btn dense no-caps flat v-if="!$q.screen.lt.md" @click="showSettingsDialog">{{ $t('Settings') }}</q-btn>
+                    <q-btn id="show-settings" dense no-caps flat v-if="!$q.screen.lt.md" @click="showSettingsDialog">{{ $t('Settings') }}</q-btn>
                     <q-btn id="login" dense no-caps flat v-if="loginStr != '' && !$q.screen.lt.md" @click="showUserAccountDialog">{{ loginStr }}</q-btn>
                     <q-btn dense no-caps flat v-if="loginState && !$q.screen.lt.md" @click="showLoginDialog">{{ $t('Login') }}</q-btn>
                     <q-btn id="register" dense no-caps flat v-if="loginState && !$q.screen.lt.md" @click="showRegisterDialog">{{ $t('Register') }}</q-btn>
@@ -122,6 +122,7 @@ import { api } from 'boot/boot'
 import { useI18n } from 'vue-i18n'
 import { useMeta } from 'quasar'
 import { useRouter } from 'vue-router'
+import { changeLanguage } from 'boot/locale'
 
 export default
 {
@@ -463,64 +464,8 @@ export default
 
         onLanguage()
         {
-            this.store.commit('editor/setLanguage', this.locale);
+            changeLanguage(this.store, this.locale);
             document.title = this.$t('Yutovo - visual online math notebook');
-            var lang = 'en_EN';
-            switch (this.locale)
-            {
-            case 'ru':
-                lang = 'ru_RU';
-                break;
-            case 'es':
-                lang = 'es_ES';
-                break;
-            case 'pt_BR':
-                lang = 'pt_BR';
-                break;
-            case 'de':
-                lang = 'de_DE';
-                break;
-            case 'fr':
-                lang = 'fr_FR';
-                break;
-            case 'it':
-                lang = 'it_IT';
-                break;
-            case 'nl':
-                lang = 'nl_NL';
-                break;
-            }
-            Cookies.set('language', lang, {path: '/', expires: '30d'});
-
-            if (this.store.state.login.login != '')
-            {
-                api.post('/auth/set-language', 
-                    {
-                        language: lang
-                    },
-                    {
-                        headers:
-                        {
-                            access_token: this.store.state.login.access_token
-                        }
-                    }
-                    ).then(
-                        function()
-                        {
-                            window.dispatchEvent(new CustomEvent('updateLanguage', 
-                                {
-                                    'detail': 
-                                    {
-                                    }
-                                }));
-                        }
-                    ).catch(
-                        function(response)
-                        {
-                            console.log(response);
-                        }
-                    );
-            }
         },
 
         showDownloadDialog()

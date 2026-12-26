@@ -88,6 +88,7 @@ ElementId GetRealResultId();
 void CreateDocument();
 void ShowPrompt();
 void HidePrompt();
+bool IsLinkClick(const EmscriptenMouseEvent* mouse_event);
 
 EM_JS(void, UpdateScrollBars, (int h_size, int v_size, int h_value, int v_value), 
     {
@@ -790,7 +791,7 @@ EM_BOOL OnMouseMove(int event_type, const EmscriptenMouseEvent* mouse_event, voi
     {
         if (args->document->IsString(id))
         {
-            if (args->document->GetElementType(id) == ElementType::LINK && !mouse_event->ctrlKey)
+            if (args->document->GetElementType(id) == ElementType::LINK && IsLinkClick(mouse_event))
                 SetCursor(2);
             else
                 SetCursor(1);
@@ -876,7 +877,7 @@ EM_BOOL OnMouseDown(int event_type, const EmscriptenMouseEvent* mouse_event, voi
     EditorState s = args->document->GetEditorState();
     if (mouse_event->button == 0 || (mouse_event->button == 2 && s.selection_state.IsEmpty()))
     {
-        args->document->MoveCaret(x, y, !mouse_event->ctrlKey);
+        args->document->MoveCaret(x, y, IsLinkClick(mouse_event));
     }
     if (mouse_event->button == 0)
     {
@@ -903,6 +904,13 @@ EM_BOOL OnMouseDoubleClick(int event_type, const EmscriptenMouseEvent* mouse_eve
     if (mouse_event->button == 0)
         args->document->SelectOut();
     return false;
+}
+
+bool IsLinkClick(const EmscriptenMouseEvent* mouse_event)
+{
+    if (mouse_event->shiftKey || mouse_event->altKey || mouse_event->metaKey)
+        return false;
+    return document->config.click_link == 0 ? !mouse_event->ctrlKey : mouse_event->ctrlKey;
 }
 
 EM_BOOL OnMouseWheel(int event_type, const EmscriptenWheelEvent* wheel_event, void* user_data)
@@ -2205,13 +2213,16 @@ extern "C" EMSCRIPTEN_KEEPALIVE void OnLibraryFilePart(const char* part_file, co
 
 extern "C" EMSCRIPTEN_KEEPALIVE void OnSettings(const char* settings)
 {
-    user_settings = settings;
-    document->SetConfig(user_settings, false);
+    user_settings = (settings != nullptr && settings[0] != '\0') ? settings : "{}";
+
+    if (document)
+        document->SetConfig(user_settings, false);
 }
 
 extern "C" EMSCRIPTEN_KEEPALIVE void OnConfig(const char* config, bool with_undo)
 {
-    document->SetConfig(std::string(config), with_undo);
+    if (document)
+        document->SetConfig(std::string(config), with_undo);
 }
 
 extern "C" EMSCRIPTEN_KEEPALIVE void OnTranslate(const char* str)

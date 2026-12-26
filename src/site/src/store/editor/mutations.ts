@@ -1,5 +1,6 @@
 import { MutationTree } from 'vuex';
 import { EditorInterface } from './state';
+import { storeSettings, storeToolbarVisibility } from './storage';
 
 const mutation: MutationTree<EditorInterface> =
 {
@@ -42,6 +43,18 @@ const mutation: MutationTree<EditorInterface> =
     setSettings(state, settings)
     {
         state.settings = settings;
+        storeSettings(settings);
+    },
+
+    setNoUndoConfig(state, no_undo_config)
+    {
+        state.no_undo_config = no_undo_config;
+    },
+
+    setToolbarVisible(state, { name, visible })
+    {
+        state.toolbars = { ...state.toolbars, [name]: visible };
+        storeToolbarVisibility(state.toolbars);
     },
 
     setDocumentName(state, document_name)

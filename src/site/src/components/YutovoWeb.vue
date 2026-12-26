@@ -760,46 +760,12 @@ import ExportPdfDialog from 'layouts/ExportPdfDialog.vue'
 import MatrixSizeDialog from 'layouts/MatrixSizeDialog.vue'
 import YutovoEditor from './YutovoEditor.vue'
 
-const TOOLBAR_VISIBILITY_KEY = 'yutovo-toolbar-visibility'
 const TOOLBAR_ORDER_KEY = 'yutovo-toolbar-order'
-
-const default_toolbars =
-{
-    standard: true,
-    format: true,
-    algebra: true,
-    functions: true,
-    greek: true,
-    currency: true,
-    graphs: true,
-    matrix: true,
-    logical: true,
-    calculus: true
-}
 
 const default_toolbar_order =
 [
     'standard', 'format', 'algebra', 'functions', 'greek', 'currency', 'graphs', 'matrix', 'logical', 'calculus'
 ]
-
-function loadToolbarVisibility()
-{
-    const toolbars = { ...default_toolbars }
-    try
-    {
-        const saved = JSON.parse(window.localStorage.getItem(TOOLBAR_VISIBILITY_KEY) || '{}')
-        for (const name of Object.keys(toolbars))
-        {
-            if (saved[name] === false)
-                toolbars[name] = false
-        }
-    }
-    catch (e)
-    {
-        // storage unavailable or corrupted - keep defaults
-    }
-    return toolbars
-}
 
 function loadToolbarOrder()
 {
@@ -891,7 +857,6 @@ export default defineComponent(
             can_undo: false,
             can_redo: false,
             scale: 100,
-            toolbars: loadToolbarVisibility(),
             toolbar_rows: loadToolbarOrder(),
             dragged_panel: null,
             drag_over_panel: null,
@@ -912,10 +877,19 @@ export default defineComponent(
         }
     },
 
+    computed:
+    {
+        toolbars()
+        {
+            return this.store.state.editor.toolbars
+        }
+    },
+
     watch:
     {
         'store.state.editor.settings': function()
         {
+            //update all but language and result settings
             const c = JSON.parse(JSON.stringify(this.store.state.editor.settings))
             delete c['language']
             delete c['auto_result']
@@ -930,7 +904,10 @@ export default defineComponent(
         'store.state.editor.config': function()
         {
             const c = JSON.parse(JSON.stringify(this.store.state.editor.config))
-            Module.cwrap('OnConfig', 'void', ['string', 'bool'])(JSON.stringify(c), !(window as any).loading)
+            //a loaded document and a config pushed from the settings dialog are applied without an undo entry
+            const with_undo = !(window as any).loading && !this.store.state.editor.no_undo_config
+            this.store.commit('editor/setNoUndoConfig', false)
+            Module.cwrap('OnConfig', 'void', ['string', 'bool'])(JSON.stringify(c), with_undo)
             ;(window as any).loading = false
             canvas.focus()
         },
@@ -1815,15 +1792,7 @@ export default defineComponent(
 
         onToolbarToggle(name: string)
         {
-            this.toolbars[name] = !this.toolbars[name]
-            try
-            {
-                window.localStorage.setItem(TOOLBAR_VISIBILITY_KEY, JSON.stringify(this.toolbars))
-            }
-            catch (e)
-            {
-                // storage unavailable - keep the state for the current page only
-            }
+            this.store.commit('editor/setToolbarVisible', { name: name, visible: !this.store.state.editor.toolbars[name] })
         },
 
         panelOrder(name: string)

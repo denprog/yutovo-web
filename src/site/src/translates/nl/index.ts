@@ -206,6 +206,7 @@ export default {
     'Unit': 'Eenheid',
     'Hide result': 'Resultaat verbergen',
     'Equation': 'Vergelijking',
+    'System of equations': 'Stelsel van vergelijkingen',
     'Equal': 'Gelijk',
     'Greater': 'Groter',
     'Less': 'Kleiner',

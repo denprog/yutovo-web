@@ -135,12 +135,67 @@ test.describe('Solve', () =>
         expect(await utils.documentContains(page, "Errore di sintassi")).toBe(true);
     });
 
-test('syntax error for 234 & 456= in Dutch', async ({ page }) =>
+    test('syntax error for 234 & 456= in Dutch', async ({ page }) =>
     {
         await utils.setLanguage(page, 'Nederlands');
         await utils.insertCode(page);
         await utils.writeText(page, '234 & 456=');
         await page.waitForTimeout(3000);
         expect(await utils.documentContains(page, "Syntaxfout")).toBe(true);
+    });
+
+    async function typeSystemRow(page, left, right)
+    {
+        await utils.writeText(page, left);
+        await page.locator('#equal-button').first().evaluate((el) => el.click());
+        await page.waitForTimeout(300);
+        await utils.writeText(page, right);
+    }
+
+    test('insert and fill a system of equations', async ({ page }) =>
+    {
+        await utils.insertCode(page);
+        await page.waitForTimeout(500);
+        await utils.insertSystem(page);
+        await page.waitForTimeout(500);
+
+        //the caret starts in the first row of the system, Enter adds the next row
+        await typeSystemRow(page, 'x+y', '5');
+        await page.keyboard.press('Enter');
+        await typeSystemRow(page, 'x-y', '1');
+        await page.waitForTimeout(500);
+
+        const text = await page.evaluate(() => window.getText());
+        expect(String(text)).toContain('{x+y=5,x-y=1}');
+    });
+
+    test('solve a system of equations', async ({ page }) =>
+    {
+        await utils.insertCode(page);
+        await page.waitForTimeout(500);
+        await utils.insertSystem(page);
+        await page.waitForTimeout(500);
+
+        await typeSystemRow(page, 'x+y', '5');
+        await page.keyboard.press('Enter');
+        await typeSystemRow(page, 'x-y', '1');
+        await page.waitForTimeout(3000);
+        await page.keyboard.press('ArrowRight'); //leave the last equation of the system
+        await page.keyboard.press('ArrowRight'); //leave the system to the end of its row
+        await page.keyboard.press('Enter');
+        await utils.insertCode(page);
+        await utils.writeText(page, 'x=');
+        await page.waitForTimeout(3000);
+        const text = await page.evaluate(() => window.getText());
+        expect(String(text)).toContain('{x+y=5,x-y=1}');
+        expect(String(text)).toContain('x=3');
+
+        await page.keyboard.press('ArrowRight'); //leave the result of the query row
+        await page.keyboard.press('Enter');
+        await utils.insertCode(page);
+        await utils.writeText(page, 'y=');
+        await page.waitForTimeout(3000);
+        const text2 = await page.evaluate(() => window.getText());
+        expect(String(text2)).toContain('y=2');
     });
 });

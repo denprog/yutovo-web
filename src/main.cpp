@@ -1999,6 +1999,13 @@ extern "C" EMSCRIPTEN_KEEPALIVE void OnEquation()
     document->InsertEquation(ResultType::AUTO, true);
 }
 
+extern "C" EMSCRIPTEN_KEEPALIVE void OnSystem()
+{
+    if (!document)
+        return;
+    document->InsertSystem(true);
+}
+
 extern "C" EMSCRIPTEN_KEEPALIVE void OnGraphLine()
 {
     if (!document)

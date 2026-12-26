@@ -206,6 +206,7 @@ export default {
     'Unit': 'Размерность',
     'Hide result': 'Спрятать результат',
     'Equation': 'Равенство',
+    'System of equations': 'Система уравнений',
     'Equal': 'Равно',
     'Greater': 'Больше',
     'Less': 'Меньше',

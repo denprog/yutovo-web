@@ -205,6 +205,7 @@ export default {
     'Unit': 'Unidad',
     'Hide result': 'Ocultar resultado',
     'Equation': 'Igualdad',
+    'System of equations': 'Sistema de ecuaciones',
     'Equal': 'Igual',
     'Greater': 'Mayor',
     'Less': 'Menor',

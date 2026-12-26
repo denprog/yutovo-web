@@ -206,6 +206,7 @@ export default {
     'Unit': 'Einheit',
     'Hide result': 'Ergebnis verbergen',
     'Equation': 'Gleichung',
+    'System of equations': 'Gleichungssystem',
     'Equal': 'Gleich',
     'Greater': 'Größer',
     'Less': 'Kleiner',

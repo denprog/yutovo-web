@@ -348,6 +348,9 @@
                 <q-btn size="14px" square dense @click="onEquation();" icon="img:/images/algebra/equation.png">
                     <q-tooltip class="bg-blue-7 no-border-radius text-body2" :delay="1000" square dense no-caps>{{ $t('Equation') }} (=)</q-tooltip>
                 </q-btn>
+                <q-btn id="system-button" size="14px" square dense @click="onSystem();" icon="img:/images/algebra/system.png">
+                    <q-tooltip class="bg-blue-7 no-border-radius text-body2" :delay="1000" square dense no-caps>{{ $t('System of equations') }}</q-tooltip>
+                </q-btn>
                 <q-btn id="equal-button" size="14px" square dense @click="onEqual();" icon="img:/images/algebra/equal.png">
                     <q-tooltip class="bg-blue-7 no-border-radius text-body2" :delay="1000" square dense no-caps>{{ $t('Equal') }}{{ commandHint('\\cmp_equal') }}</q-tooltip>
                 </q-btn>
@@ -1654,6 +1657,11 @@ export default defineComponent(
         onEquation()
         {
             Module.cwrap('OnEquation', 'void', [])()
+        },
+
+        onSystem()
+        {
+            Module.cwrap('OnSystem', 'void', [])()
         },
 
         onAnd()

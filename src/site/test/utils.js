@@ -240,6 +240,12 @@ async function insertModuleBrackets(page)
     await page.waitForTimeout(300);
 }
 
+async function insertSystem(page)
+{
+    await page.locator('#system-button').first().evaluate((el) => el.click());
+    await page.waitForTimeout(300);
+}
+
 async function insertVectorElement(page)
 {
     await page.locator('#vector-element-button').first().evaluate((el) => el.click());
@@ -614,6 +620,7 @@ module.exports =
     insertVector,
     insertVectorElement,
     insertModuleBrackets,
+    insertSystem,
     copyGraphImage,
     clickIdentifier,
     getDocumentName,

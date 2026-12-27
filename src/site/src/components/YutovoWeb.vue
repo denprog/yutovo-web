@@ -152,10 +152,10 @@
             @dragend="onPanelDragEnd();">
             <q-btn-group flat square unelevated stretch>
                 <q-btn size="14px" id="insert-calculator-button" square dense @click="onInsertCalculator();" icon="img:/images/format/code.png">
-                    <q-tooltip class="bg-blue-7 no-border-radius text-body2" :delay="1000" square dense no-caps>{{ $t('Insert calculator') }}{{ commandHint('\\code') }}</q-tooltip>
+                    <q-tooltip class="bg-blue-7 no-border-radius text-body2" :delay="1000" square dense no-caps>{{ $t('Calculation block') }}{{ commandHint('\\code') }}</q-tooltip>
                 </q-btn>
                 <q-btn size="14px" id="insert-text-block-button" square dense @click="onInsertTextBlock();" icon="img:/images/format/text_block.png">
-                    <q-tooltip class="bg-blue-7 no-border-radius text-body2" :delay="1000" square dense no-caps>{{ $t('Insert text block') }}{{ commandHint('\\text_block') }}</q-tooltip>
+                    <q-tooltip class="bg-blue-7 no-border-radius text-body2" :delay="1000" square dense no-caps>{{ $t('Text block') }}{{ commandHint('\\text_block') }}</q-tooltip>
                 </q-btn>
             </q-btn-group>
             <div class="scale-control row items-center no-wrap">

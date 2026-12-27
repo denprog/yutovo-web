@@ -81,7 +81,7 @@ export const colors =
 [
     { key: 'page_color', label: 'Page' },
     { key: 'page_border_color', label: 'Page frame' },
-    { key: 'code_block_border_color', label: 'Calculator block frame' },
+    { key: 'code_block_border_color', label: 'Calculation block frame' },
     { key: 'numbers_color', label: 'Numbers' },
     { key: 'variables_color', label: 'Variables' },
     { key: 'functions_color', label: 'Functions' },

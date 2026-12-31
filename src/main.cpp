@@ -411,6 +411,7 @@ void MainLoop(void* arg)
         {
             auto text_color = format.text_color.ToHex();
             auto text_bg_color = format.text_bg_color.ToHex();
+            bool all_subscript = true, all_superscript = true;
             for (auto& state : s.state)
             {
                 for (int i = state.start; i < state.start + state.size; ++i)
@@ -430,7 +431,16 @@ void MainLoop(void* arg)
                         format.underline = false;
                     if (format.strikethrough != false && format.strikethrough != f.strikethrough)
                         format.strikethrough = false;
+                    if (!f.subscript)
+                        all_subscript = false;
+                    if (!f.superscript)
+                        all_superscript = false;
                 }
+            }
+            if (!s.IsEmpty())
+            {
+                format.subscript = all_subscript;
+                format.superscript = all_superscript;
             }
 
             UpdateStantardToolbar(paragraph_format.name.c_str(), paragraph_format.name.size(), format.family.c_str(), format.family.size(),

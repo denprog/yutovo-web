@@ -212,6 +212,73 @@ test.describe('Documents', () =>
         expect(t).toBe('12345');
     });
 
+    test('subscript and superscript toggles follow the selection', async ({ page }) =>
+    {
+        //the caret of a fresh document sits inside the calculator - leave it with the keyboard and start a paragraph of its own below it
+        await page.locator('#canvas').evaluate((el) => el.focus());
+        await page.keyboard.press('End');
+        await page.keyboard.press('ArrowRight');
+        await page.keyboard.press('ArrowRight');
+        await page.waitForTimeout(300);
+        await page.keyboard.press('Enter');
+        await page.waitForTimeout(300);
+        await utils.writeText(page, 'H2O');
+        await page.waitForTimeout(500);
+        expect(await utils.documentContains(page, 'H2O')).toBe(true);
+
+        const getHtml = () => page.evaluate(() => window.getHtml());
+        const subscript = page.locator('#subscript-button');
+        const superscript = page.locator('#superscript-button');
+
+        //select the "2" forward - both toggles are off for a plain selection
+        await page.keyboard.press('ArrowLeft');
+        await page.keyboard.press('ArrowLeft');
+        await page.keyboard.press('Shift+ArrowRight');
+        await page.waitForTimeout(300);
+        await expect(subscript).not.toHaveClass(/bg-blue/);
+        await expect(superscript).not.toHaveClass(/bg-blue/);
+
+        //the first press decorates the selection and the toggle stays on
+        await subscript.click({ force: true });
+        await expect.poll(getHtml).toContain('<sub>2</sub>');
+        await expect(subscript).toHaveClass(/bg-blue/);
+        await expect(superscript).not.toHaveClass(/bg-blue/);
+
+        //the second press turns the decoration off
+        await subscript.click({ force: true });
+        await expect.poll(getHtml).not.toContain('<sub>');
+        await expect(subscript).not.toHaveClass(/bg-blue/);
+
+        //superscript replaces the subscript of the selection
+        await subscript.click({ force: true });
+        await expect(subscript).toHaveClass(/bg-blue/);
+        await superscript.click({ force: true });
+        await expect.poll(getHtml).toContain('<sup>2</sup>');
+        await expect.poll(getHtml).not.toContain('<sub>');
+        await expect(superscript).toHaveClass(/bg-blue/);
+        await expect(subscript).not.toHaveClass(/bg-blue/);
+
+        //without a selection the toggles follow the string under the caret
+        await page.keyboard.press('ArrowRight');
+        await expect(superscript).not.toHaveClass(/bg-blue/);
+        await page.keyboard.press('ArrowLeft');
+        await expect(superscript).toHaveClass(/bg-blue/);
+
+        //a whole line selected with Shift+Home leaves the caret at the row boundary, where the decoration of the line is not visible -
+        //the toggle state must still come from the whole selection: a mixed line turns on, the next press turns it off
+        await page.keyboard.press('End');
+        await page.keyboard.press('Shift+Home');
+        await page.waitForTimeout(300);
+        await expect(subscript).not.toHaveClass(/bg-blue/);
+        await subscript.click({ force: true });
+        await expect.poll(getHtml).toContain('<sub>H2O</sub>');
+        await expect.poll(getHtml).not.toContain('<sup>');
+        await expect(subscript).toHaveClass(/bg-blue/);
+        await subscript.click({ force: true });
+        await expect.poll(getHtml).not.toContain('<sub>');
+        await expect(subscript).not.toHaveClass(/bg-blue/);
+    });
+
     test('open a document by url at start', async ({ page, context, browser }) =>
     {
         await utils.login(page, 'test1', '11');
